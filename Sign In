@@ -1,0 +1,30 @@
+import React from 'react';
+import './SigninorLogin.css';
+import Button from '@mui/material/Button'; 
+
+const SigninorLogin= ()=> {
+    return (
+        <div className= 'container'>
+            <div className= "header">Sign In</div>
+            <div className ="inputs"></div>
+             <input type = "email" /> 
+            <div className ="inputs"></div>
+             <p className='Password'> Password</p><input type = "password" /> 
+             <Button> Enter to Continue </Button>
+             <div className ="Reset Password?"> Lost Password? <span> <Button> Click Here</Button> </span></div>
+             <div className ="submit container">
+                <div className= "submit"> Sign Up </div>
+                <div className ="submit"> Login </div>
+                <div className = "emailregister"> Email</div>
+                <div className = "input"> </div>
+                <input type = "text" /> 
+                <Button> Press Here to Register</Button>
+             </div>
+             
+        </div>
+         
+        
+    )
+    
+}
+export default SigninorLogin
