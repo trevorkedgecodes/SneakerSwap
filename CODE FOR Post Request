@@ -44,3 +44,13 @@ const handlesubmission= (event) => {
     
 }
 export default SigninorLogin
+async function loginUser(Username, Password) {
+    return fetch('/api/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({Username,Password})
+    })
+    .then(data => data.json())
+  }
