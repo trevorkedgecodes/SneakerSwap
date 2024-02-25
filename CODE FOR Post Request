@@ -4,45 +4,56 @@ import Button from '@mui/material/Button';
 import $ from "jquery"; 
 import { useState } from 'react';
 import { form, FormGroup, FormControl, ControlLabel } from 'react';
+import e from 'cors';
 //const [input,Setinput]= useState("");
 //const [result,Outputcreated]= useState(""); 
 //const handlechange= (event) =>{
   //  Setinput(event.target.value);
 //}
 const SigninorLogin= ()=> {
-const [input,Setinput]= useState({email:"", password:"", username:""});
+const [input,Setinput]= useState({Email:"", Password:"", Username:""});
+const [emailinput,emailSetinput]= useState("")
+const [passwordinput,passwordSetinput]= useState("");
 const [result,Outputcreated]= useState(""); 
-const handlechange= (event) =>{
-    Setinput(event.target.value);
-}
-const handlesubmission= (event) => {
-    event.preventDefault();
-    const form = $(event.target);
-    $.ajax({
-        type: "POST",
-        url:form.attr("action"),
-        data: form.serialize(),
-        success(data){
-            Outputcreated(data);
-        },
+const handlechange = (event) => {
+     console.log(event.target.value)
+     Setinput({...input,[event.target.name]:event.target.value
     })
-};
+    };
+
+    const handlesubmission = (event) => {
+        event.preventDefault();
+        const form = $(event.target);
+        $.ajax({
+            type: "POST",
+            url: form.attr("action"),
+            data: form.serialize(),
+            success: (data) => {
+                Outputcreated(data);
+            },
+        });
+    };
+
     return (
-        <div className= 'App'>
-            <div className= "header">Sign Up</div>
-            <div className ="Email"> Email <form action = "http://localhost:3000/server.php" method= "post" onSubmit= {(event)=>handlesubmission(event)}></form> <input type ="Email" id ="Email" Email = "email" value= {input} onChange={(event)=>handlechange(event)}></input></div>
-            <div className ="Password"> Password <form action = "http://localhost:3000/server.php" method= "post" onSubmit= {(event)=>handlesubmission(event)}></form> <input type ="Password" id ="Password" Password = "password" value= {input} onChange={(event)=>handlechange(event)}></input></div>
-            <div className ="Username"> Username <form action = "http://localhost:3000/server.php" method= "post" onSubmit= {(event)=>handlesubmission(event)}></form> <input type ="Username" id ="Username" Username = "username" value= {input} onChange={(event)=>handlechange(event)}></input>
-            <span> <Button> Submit</Button> </span></div>
-            <div className ="Sign In"> Sign In <span> <Button> Sign In</Button> </span></div>
-             
-             
+        <div className='App'>
+            <div className="header">Sign Up</div>
+            <form action="http://localhost:3000/server.php" method="post" onSubmit={(event) => handlesubmission(event)}>
+                <div className="Email">
+                    Email <input type="Email" id="Email" name="Email" value={input.email} onChange={(event) => handlechange(event)} /></div>
+                <div className="Password">  Password <input type="Password" id="Password" name="Password" value={input.password} onChange={(event) => handlechange(event)} />
+                </div>
+                <div className="Username">Username <input type="text" id="Username" name="Username" value={input.Username} onChange={(event) => handlechange(event)} /><span> <Button type="submit">Submit</Button> </span>
+                </div>
+            </form>
+            <div className="Sign In">
+                Sign In <span> <Button> Sign In</Button> </span>
+            </div>
         </div>
-         
-        
-    )
-    
-}
+    );
+};
+
+
+
 export default SigninorLogin
 async function loginUser(Username, Password) {
     return fetch('/api/login', {
