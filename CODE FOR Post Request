@@ -21,7 +21,7 @@ const handlechange = (event) => {
     })
     };
 
-    const handlesubmission = (event) => {
+    const handlesubmission = async (event) => {
         event.preventDefault();
         const form = $(event.target);
         $.ajax({
@@ -32,6 +32,7 @@ const handlechange = (event) => {
                 Outputcreated(data);
             },
         });
+        
     };
 
     return (
@@ -43,6 +44,7 @@ const handlechange = (event) => {
                 <div className="Password">  Password <input type="Password" id="Password" name="Password" value={input.password} onChange={(event) => handlechange(event)} />
                 </div>
                 <div className="Username">Username <input type="text" id="Username" name="Username" value={input.Username} onChange={(event) => handlechange(event)} /><span> <Button type="submit">Submit</Button> </span>
+                
                 </div>
             </form>
             <div className="Sign In">
