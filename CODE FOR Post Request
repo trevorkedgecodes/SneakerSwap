@@ -10,14 +10,14 @@ import { form, FormGroup, FormControl, ControlLabel } from 'react';
   //  Setinput(event.target.value);
 //}
 const SigninorLogin= ()=> {
-const [input,Setinput]= useState("");
+const [input,Setinput]= useState({email:"", password:"", username:""});
 const [result,Outputcreated]= useState(""); 
 const handlechange= (event) =>{
     Setinput(event.target.value);
 }
 const handlesubmission= (event) => {
     event.preventDefault();
-    const item = $(event.target);
+    const form = $(event.target);
     $.ajax({
         type: "POST",
         url:form.attr("action"),
