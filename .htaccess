@@ -1,2 +1,2 @@
 RewriteEngine On
-RewriteRule . Index.php
+RewriteRule ^api/(.*)$ Index.php
