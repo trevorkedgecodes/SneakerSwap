@@ -54,16 +54,14 @@ const handlechange = (event) => {
     );
 };
 
-
-
 export default SigninorLogin
 async function loginUser(Username, Password) {
-    return fetch('/api/login', {
+    return fetch('http:..../api/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({Username,Password})
+      body: JSON.stringify({"User":Username,"Password": Password})
     })
     .then(data => data.json())
   }
