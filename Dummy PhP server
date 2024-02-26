@@ -1,0 +1,37 @@
+<?php
+$servername="oceanus.cse.buffalo.edu";
+$username= "richiezh";
+$password = "5030601"; 
+$database = "cse442_2024_spring_team_ao_db"
+$input_data$_POST["Username", "Email", "Password"]
+// Create connection
+$conn = new mysqli($servername, $username, $password, $database);
+
+// Check connection
+if ($conn->connect_error) {
+  die("Connection failed: " . $conn->connect_error);
+}
+echo "Connected successfully";
+CREATE TABLE MyGuests (
+    id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    firstname VARCHAR(30) NOT NULL,
+    lastname VARCHAR(30) NOT NULL,
+    email VARCHAR(50),
+    reg_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    )
+ $information =json_decode(file_get_contents('php://input'),true)  ;
+$userdata = $information["User"]
+$passdata = $information["Password"]
+$newdata = "INSERT INTO MyGuests (User, Password) VALUES (?,?,?)";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("sis", $userdata,$passdata);
+$stmt->execute();
+mysqli_close($conn);
+
+  //header('Access-Control-Allow-Origin: http://localhost:${port}');
+  //$password = $_POST['Password'];
+  //$email= $_POST['Email'];
+  //$username= $_POST['Username'];
+  //echo ('Hello comrades')
+  //echo ("info inputed: $username, $email, $password" );error with npm start, npmbuild and connection with the backend
+?>
