@@ -1,34 +1,68 @@
+<?php
+if((!isset($_SERVER['HTTPS'])))
+?>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-  
-    <title>codingmuppets</title>
-  </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div>
-      <h1>Login page</h1>
-      <label>
-        Username:
-        <input
-          type="text"
-          name="username"
-          required="required"
-        />
-      </label>
-      <br />
-      <label>
-        Password:
-        <input
-          type="text"
-          name="password"
-          required="required"
-        />
-        <br />
-        <button>Enter</button>
-        <br />
-        <button>Create New Account</button>
-      </label>
-    </div>
-  </body>
-</html> 
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>codingmuppets</title>
+</head>
+<body>
+<noscript>You need to enable JavaScript to run this app.</noscript>
+<div>
+  <h1>Login page</h1>
+  <form id="loginForm">
+    <label>
+      Username:
+      <input
+              type="text"
+              id="username"
+              name="username"
+              required="required"
+      />
+    </label>
+    <br />
+    <label>
+      Password:
+      <input
+              type="password"
+              id="password"
+              name="password"
+              required="required"
+      />
+    </label>
+    <br />
+    <button type="submit">Enter</button> <!-- Changed button type to submit -->
+    <br />
+    <button type="button" onclick="createAccount()">Create New Account</button> <!-- Added onclick event to call createAccount function -->
+  </form>
+</div>
+<script>
+  // Function to send login data to API
+  document.getElementById('loginForm').addEventListener('submit', function(event) {
+    event.preventDefault(); // Prevent form submission
+
+    // Get username and password from form
+    const name = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    // Send POST request to login API
+    fetch("../s24semesterproject-codingmuppets/api/login", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ name, password })
+    }).then((response)=>{return response.json()}).then((data)=>{console.log(data.result)})
+  });
+
+  // Function to handle create account button Sclick
+  function createAccount() {
+    // Redirect or perform other actions for creating a new account
+
+    alert('Redirecting to create account page'); // Example alert
+  }
+</script>
+</body>
+</html>
