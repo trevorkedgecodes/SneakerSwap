@@ -10,6 +10,12 @@ function checkLogin($username, $password){
     if($username == "admin" and $password == "password"){
         return true;
     }
+    $host = 'localhost'; // temporary host name
+    $dbname = 'testdb'; // temporary db name
+    $dbuser = '[INSERT USERNAME HERE]'; // fake user name
+    $dbpass = '[INSERT PASSWORD HERE]'; // fake password
+
+
     return false;
 }
 
@@ -59,14 +65,14 @@ $dir = (explode("/",$_SERVER["REDIRECT_URL"]));//splits url directory by its "/"
 // route, you are then able to use https://CodingCuppets/api/login as the call and the $dir above
 // will contain an array of elements like ["","api","login"] after being split by the "/" char.
 
-if($dir[2]=="api") { /**  http://####/api *///any route with /api will go here
-    if ($dir[3] == "login") {//any route with /api/login will go here
+if(str_contains($_SERVER["REDIRECT_URL"],"api")) { /**  http://####/api *///any route with /api will go here
+    if (str_contains($_SERVER["REDIRECT_URL"],"login")) {//any route with /api/login will go here
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
         if (isset($post['name']) and isset($post['password'])) {
             if (checkLogin($post['name'], $post['password'])) {
-                echo(json_encode(["result" => "success"]));//temp return for correct login
+                echo(json_encode(["result" => "success","message" => "You are now logged in!"]));//temp return for correct login
             } else {
-                echo(json_encode(["result" => "fail"]));//temp return for incorrect login
+                echo(json_encode(["result" => "fail","message" => "Username or password incorrect!"]));//temp return for incorrect login
             }
         } else {
             //TODO add else case here for invalid data
