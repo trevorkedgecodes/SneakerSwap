@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { Navigate } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 
 
-function Login() {
+function Login(props) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [usernameError, setUsernameError] = useState("");
     const [passwordError, setPasswordError] = useState("");
     const [loginStatus, setLoginStatus] = useState('');
+
     const navigate = useNavigate();
 
     const handleSubmit = async () => {
@@ -42,11 +42,16 @@ function Login() {
             const data = await response.json();
 
             if (data.result === 'success') {
-                setLoginStatus("Login successful");
+                setLoginStatus("Login successful")
                 console.log("Logged in", data)
                 window.alert("Login successful")
+
+                setUsername(username)
                 //return <Navigate to="/codingMuppets" />;
-                Navigate('/');
+                props.setLoggedIn(true); 
+                props.setUsername(username); 
+
+                navigate("/")
             } else {
                 setLoginStatus(data.result);
             }
