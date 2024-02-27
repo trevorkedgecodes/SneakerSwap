@@ -59,28 +59,27 @@ $dir = (explode("/",$_SERVER["REDIRECT_URL"]));//splits url directory by its "/"
 // route, you are then able to use https://CodingCuppets/api/login as the call and the $dir above
 // will contain an array of elements like ["","api","login"] after being split by the "/" char.
 
-
-if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
-    if ($dir[2] == "login") {//any route with /api/login will go here
+if($dir[2]=="api") { /**  http://####/api *///any route with /api will go here
+    if ($dir[3] == "login") {//any route with /api/login will go here
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['name']) and isset($post['password'])) {
-            if (checkLogin($post['name'], $post['password'])) {
-                echo(json_encode([$post['name'] => "success"]));//temp return for correct login
+        if (isset($post['username']) and isset($post['password'])) {
+            if (checkLogin($post['username'], $post['password'])) {
+                echo(json_encode(["result" => "success"]));//temp return for correct login
             } else {
-                echo(json_encode([$post['name'] => "fail"]));//temp return for incorrect login
+                echo(json_encode(["result" => "fail"]));//temp return for incorrect login
             }
         } else {
             //TODO add else case here for invalid data
             echo("Name or password incorrect");
 
         }
-    } elseif ($dir[2] == "signup") {
+    } elseif ($dir[3] == "signup") {
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['name']) and isset($post['password'])) {
-            if (createAccount($post['name'], $post['password'])) {
-                echo(json_encode([$post['name'] => "Account created successfully"]));//temp return for correct signup
+        if (isset($post['username']) and isset($post['password'])) {
+            if (createAccount($post['username'], $post['password'])) {
+                echo(json_encode([$post['username'] => "Account created successfully"]));//temp return for correct signup
             } else {
-                echo(json_encode([$post['name'] => "Failed to create account"]));//temp return for incorrect signup
+                echo(json_encode([$post['username'] => "Failed to create account"]));//temp return for incorrect signup
             }
         } else {
             echo("Missing username or password");
