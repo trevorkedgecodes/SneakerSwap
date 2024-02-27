@@ -16,7 +16,7 @@ function App() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/server.php', {
+      const response = await fetch('http://localhost:3000/api/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
