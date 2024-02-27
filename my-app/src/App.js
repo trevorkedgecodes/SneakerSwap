@@ -25,7 +25,7 @@ function App() {
       });
 
       if (!response.ok) {
-        throw new Error('Network response was not ok');
+        throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
       const result = await response.json();
@@ -34,10 +34,10 @@ function App() {
       // Assuming your server returns a message upon successful submission
       toast.success(result.message || 'Form submitted successfully!');
     } catch (error) {
-      console.error('Form Submission Error:', error);
+      console.error('Form Submission Error:', error.message);
 
       // Handle error if the submission fails
-      toast.error('Form submission failed. Please try again.');
+      toast.error('Form submission failed. Please check the console for details.');
     }
   };
 
