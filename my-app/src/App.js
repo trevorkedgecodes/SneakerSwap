@@ -3,7 +3,6 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import Button from '@mui/material/Button';
-import $ from 'jquery';
 
 function App() {
   const [input, setInput] = useState({ Email: '', Password: '', Username: '' });
@@ -16,7 +15,7 @@ function App() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/api/signup', {
+      const response = await fetch('http://localhost:3000/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
