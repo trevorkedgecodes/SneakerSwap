@@ -4,7 +4,6 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import Button from '@mui/material/Button';
 import $ from 'jquery';
-import { buttonBaseClasses } from '@mui/material';
 
 function App() {
   const [input, setInput] = useState({ Email: '', Password: '', Username: '' });
@@ -13,25 +12,27 @@ function App() {
     setInput({ ...input, [event.target.name]: event.target.value });
   };
 
-
   const handleSubmit = async (event) => {
-  
-  const handlesubmission = async (event) => {
-
     event.preventDefault();
-    const form = $(event.target);
 
     try {
-      const response = await $.ajax({
-        type: 'POST',
-        url: form.attr('action'),
-        data: form.serialize(),
+      const response = await fetch('http://localhost:3000/server.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(input),
       });
 
-      console.log('Server Response:', response);
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+
+      const result = await response.json();
+      console.log('Server Response:', result);
 
       // Assuming your server returns a message upon successful submission
-      toast.success(response.message || 'Form submitted successfully!');
+      toast.success(result.message || 'Form submitted successfully!');
     } catch (error) {
       console.error('Form Submission Error:', error);
 
@@ -43,7 +44,7 @@ function App() {
   return (
     <div className="App">
       <div className="header">Sign Up</div>
-      <form action="http://localhost:3000/server.php" method="post" onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit}>
         <div className="Email">
           Email <input type="email" id="Email" name="Email" value={input.Email} onChange={handleChange} />
         </div>
