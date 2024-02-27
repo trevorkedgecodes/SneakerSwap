@@ -1,45 +1,39 @@
 const express = require('express');
 const bodyParser = require('body-parser');
-const mongoose = require('mongoose');
 
 const app = express();
-const port = 3000;
-
-// Connect to MongoDB (Assuming you are using MongoDB)
-mongoose.connect('mongodb://localhost:27017/your-database', { useNewUrlParser: true, useUnifiedTopology: true });
-
-// Define a mongoose schema and model for your data
-const userSchema = new mongoose.Schema({
-  Email: String,
-  Password: String,
-  Username: String,
-});
-
-const UserModel = mongoose.model('User', userSchema);
+const PORT = process.env.PORT || 3000;
 
 // Middleware to parse JSON requests
 app.use(bodyParser.json());
 
-// Handle form submission
-app.post('/', async (req, res) => {
+// In-memory object to store registered users
+const registeredUsers = {};
+
+// Serve static files (your React app)
+app.use(express.static('build')); // Assuming your React app is built into the 'build' directory
+
+// Handle form submissions
+app.post('/', (req, res) => {
   const { Email, Password, Username } = req.body;
 
-  // Check if the user already exists in the database
-  const existingUser = await UserModel.findOne({ Email });
+  // Check if the email already exists in the registered users object
+  if (registeredUsers[Email]) {
+    // Log the email for debugging
+    console.log('Account already exists:', Email);
 
-  if (existingUser) {
-    // User with the same email already exists, return an error response
-    return res.json({ error: 'User with this email already exists' });
+    // Email already exists, respond with a message
+    res.json({ message: 'Account already exists in the database. Please use a different Username.' });
+  } else {
+    // Email doesn't exist, proceed with saving to the registered users object
+    registeredUsers[Email] = { Password, Username };
+
+    // Send a response (adjust as needed)
+    res.json({ message: 'Form submitted successfully!' });
   }
-
-  // User does not exist, save the new user to the database
-  const newUser = new UserModel({ Email, Password, Username });
-  await newUser.save();
-
-  // Return a success response
-  res.json({ message: 'User created successfully' });
 });
 
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
+// Start the server
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
 });
