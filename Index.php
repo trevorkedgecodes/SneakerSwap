@@ -29,9 +29,12 @@ function login($username, $userpassword)
     $database = $db["dbname"];
     $user = $db["username"];
     $password = $db["password"];
+    if($password == ''){
+        $password = null;
+    }
 
     // Establish connection to the database
-    $conn = new mysqli($host, $user, null, $database);
+    $conn = new mysqli($host, $user, $password, $database);
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
     }
