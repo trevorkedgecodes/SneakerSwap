@@ -51,13 +51,10 @@ function login($username, $userpassword)
             $conn->close();
             return true;
         }
-    }else {
-        // Username does not exist
-        $stmt->close();
-        $conn->close();
-        return false;
     }
-    // Close the database connection
+    $stmt->close();
+    $conn->close();
+    return false;
 }
 
 
@@ -127,21 +124,26 @@ $dir = explode("/",$dir);
 // route, you are then able to use https://CodingCuppets/api/login as the call and the $dir above
 // will contain an array of elements like ["","api","login"] after being split by the "/" char.
 if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
-    if ($dir[2]=="login") {//any route with /api/login will go here
-        $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        checkLogin($post);
-    } elseif ($dir[2] == "signup") {
-        $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['name']) and isset($post['password'])) {
-            if (createAccount($post['name'], $post['password'])) {
-                echo(json_encode([$post['name'] => "Account created successfully"]));//temp return for correct signup
+    switch ($dir[2]){
+        case "login":
+            $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
+            checkLogin($post); // moved code for this into its own function to prevent clutter in important areas
+            break;
+        case "updateAccount":
+            break;
+        case "signup":
+            $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
+            if (isset($post['name']) and isset($post['password'])) {
+                if (createAccount($post['name'], $post['password'])) {
+                    echo(json_encode([$post['name'] => "Account created successfully"]));//temp return for correct signup
+                } else {
+                    echo(json_encode([$post['name'] => "Failed to create account"]));//temp return for incorrect signup
+                }
             } else {
-                echo(json_encode([$post['name'] => "Failed to create account"]));//temp return for incorrect signup
-            }
-        } else {
-            echo("Missing username or password");
+                echo("Missing username or password");
 
-        }
+            }
+            break;
     }
 }
 ?>
