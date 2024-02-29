@@ -21,14 +21,14 @@ function App() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/update-user-info', {
+      const response = await fetch('http://localhost:3000/user-info', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(input),
       });
-
+      
       console.log('Server Response:', response);
 
       if (!response.ok) {
