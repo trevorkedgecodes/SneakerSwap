@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import Button from '@mui/material/Button';
 
@@ -15,7 +16,7 @@ function App() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/', {
+      const response = await fetch('../coding/Muppets/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,6 +61,14 @@ function App() {
       <div className="Sign In">
         Sign In <span> <Button> Sign In</Button> </span>
       </div>
+      <BrowserRouter basename='/codingMuppets'>
+        <Routes>
+          <Route path="/" /*element={<Home Username={Username} Username={Username} setLoggedIn={setLoggedIn} />}*/ />
+          <Route path="/App" /*element={<Login setLoggedIn={setLoggedIn} setUsername={setUsername} />}*/ />
+          <Route path="/profile" /*element={<Profile setLoggedIn={setLoggedIn} setUsername={setUsername} />}*/ />
+
+        </Routes>
+      </BrowserRouter>
 
       {/* ToastContainer for displaying notifications */}
       <ToastContainer />
