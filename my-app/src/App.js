@@ -74,7 +74,18 @@ function App() {
     <div className="App">
       <div className="header">Profile Page</div>
       <form onSubmit={handleSubmit}>
-        {/* ... (your form input fields) ... */}
+        <div className="Email">
+          Email <input type="text" id="Email" name="email" value={input.email} onChange={handleChange} />
+        </div>
+        <div className="Password">
+          Password <input type="text" id="Password" name="password" value={input.password} onChange={handleChange} />
+        </div>
+        <div className="Age">
+          Age <input type="text" id="Age" name="age" value={input.age} onChange={handleChange} />
+        </div>
+        <div className="FullLegalName">
+          Full Legal Name <input type="text" id="FullLegalName" name="fullLegalName" value={input.fullLegalName} onChange={handleChange} />
+        </div>
         <div className="Username">
           Username <input type="text" id="Username" name="username" value={input.username} onChange={handleChange} />
           <span>
@@ -94,7 +105,6 @@ function App() {
           <p>Username: {userInfo.username}</p>
         </div>
       )}
-      
 
       {/* ToastContainer for displaying notifications */}
       <ToastContainer />
