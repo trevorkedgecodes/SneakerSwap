@@ -16,7 +16,7 @@ function App() {
   return (
     <div className="App">
       {/*  Root folder */}
-      <BrowserRouter basename='/s24semesterproject-codingmuppets'>
+      <BrowserRouter basename='/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/'>
         <Routes>
           <Route path="/" element={<Home username={username} loggedIn={loggedIn} setLoggedIn={setLoggedIn} />} />
           <Route path="/login" element={<Login setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
