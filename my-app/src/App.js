@@ -33,7 +33,7 @@ function App() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/', {
+      const response = await fetch('/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,26 +60,7 @@ function App() {
 
   return (
     <Router>
-      <div className="App">
-        <div className="header">Sign Up</div>
-        <form onSubmit={handleSubmit}>
-          <div className="Email">
-            Email <input type="email" id="Email" name="Email" value={input.Email} onChange={handleChange} />
-          </div>
-          <div className="Password">
-            Password <input type="password" id="Password" name="Password" value={input.Password} onChange={handleChange} />
-          </div>
-          <div className="Username">
-            Username <input type="text" id="Username" name="Username" value={input.Username} onChange={handleChange} />
-            <span>
-              <Button type="submit">Submit</Button>
-            </span>
-          </div>
-        </form>
-        <div className="Sign In">
-          Sign In <span> <Link to="/login"><Button> Sign In</Button></Link> </span>
-        </div>
-
+      
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -88,7 +69,7 @@ function App() {
 
         {/* ToastContainer for displaying notifications */}
         <ToastContainer />
-      </div>
+      
     </Router>
   );
 }
