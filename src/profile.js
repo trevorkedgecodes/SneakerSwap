@@ -21,7 +21,7 @@ function profile() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/update-user-info', {
+      const response = await fetch('../s24semesterproject-codingmuppets/api/getAccountInfo', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,7 +54,7 @@ function profile() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await fetch('http://localhost:3000/api/user');
+        const response = await fetch('../s24semesterproject-codingmuppets/api/getAccountInfo');
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }
