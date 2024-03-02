@@ -62,6 +62,15 @@ function App() {
         const data = await response.json();
         console.log('User Information:', data); // Log the received data
         setUserInfo(data);
+
+        // Set the input fields to the fetched user data
+        setInput({
+          email: data.email,
+          password: data.password,
+          username: data.username,
+          age: data.age,
+          fullLegalName: data.fullLegalName,
+        });
       } catch (error) {
         console.error('Error fetching user data:', error.message);
       }
