@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Button from '@mui/material/Button';
 
 function App() {
   const [input, setInput] = useState({
-    Email: '',
-    Password: '',
-    Username: '',
-    Age: ' ',
-    FullLegalName: '',
+    email: '',
+    password: '',
+    username: '',
+    age: '',
+    fullLegalName: '',
   });
   const [userInfo, setUserInfo] = useState(null);
 
@@ -51,24 +51,32 @@ function App() {
     }
   };
 
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/api/user');
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        console.log('User Information:', data); // Log the received data
+        setUserInfo(data);
+      } catch (error) {
+        console.error('Error fetching user data:', error.message);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+
   return (
     <div className="App">
       <div className="header">Profile Page</div>
       <form onSubmit={handleSubmit}>
-        <div className="Email">
-          Email <input type="email" id="Email" name="Email" value={input.Email} onChange={handleChange} />
-        </div>
-        <div className="Password">
-          Password <input type="password" id="Password" name="Password" value={input.Password} onChange={handleChange} />
-        </div>
-        <div className="Age">
-          Age <input type="Age" id="Age" name="Age" value={input.Age} onChange={handleChange} />
-        </div>
-        <div className="FullLegalName">
-          FullLegalName <input type="FullLegalName" id="FullLegalName" name="FullLegalName" value={input.FullLegalName} onChange={handleChange} />
-        </div>
+        {/* ... (your form input fields) ... */}
         <div className="Username">
-          Username <input type="text" id="Username" name="Username" value={input.Username} onChange={handleChange} />
+          Username <input type="text" id="Username" name="username" value={input.username} onChange={handleChange} />
           <span>
             <Button type="submit">Submit</Button>
           </span>
@@ -79,13 +87,14 @@ function App() {
       {userInfo && (
         <div className="userInfo">
           <h2>User Information</h2>
-          <p>Email: {userInfo.Email}</p>
-          <p>Password: {userInfo.Password}</p>
-          <p>Age: {userInfo.Age}</p>
-          <p>Full Legal Name: {userInfo.FullLegalName}</p>
-          <p>Username: {userInfo.Username}</p>
+          <p>Email: {userInfo.email}</p>
+          <p>Password: {userInfo.password}</p>
+          <p>Full Legal Name: {userInfo.fullLegalName}</p>
+          <p>Age: {userInfo.age}</p>
+          <p>Username: {userInfo.username}</p>
         </div>
       )}
+      
 
       {/* ToastContainer for displaying notifications */}
       <ToastContainer />
