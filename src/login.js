@@ -50,7 +50,7 @@ function Login(props) {
             if (data.result === 'success') {
                 // Showing login status
                 setLoginStatus("Login successful")
-                console.log("Logged in", data)
+                console.log("Logged in", data.message)
                 window.alert("Login successful")
 
                 // Set login status of landing page
