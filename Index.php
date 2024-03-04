@@ -1,23 +1,115 @@
 <?php
 
-
 /**Set the default header as json data*/
 header("Content-type: application/json; charset=UTF-8");
 
 /**check account login info*/
 /**return true if the account exist and false if no account exists*/
 function checkLogin($data){
-    if (isset($data['name']) and isset($data['password'])) {
-        if (login($data['name'], $data['password'])) {
-            echo(json_encode(["result" => "success","message" => "You are now logged in!"]));//temp return for correct login
+    if (isset($data['username']) and isset($data['password'])) {
+        if (login($data['username'], $data['password'])) {
+            $token = bin2hex(random_bytes(32)); //Save this token for later use
+            echo(json_encode(["result" => "success","message" => "You are now logged in!","token"=>$token]));//temp return for correct login
         } else {
-            echo(json_encode(["result" => "fail","message" => "Username or password incorrect!"]));//temp return for incorrect login
+            echo(json_encode(["result" => "fail","message" => "Username or password incorrect!","token"=>null]));//temp return for incorrect login
         }
     } else {
         //TODO add else case here for invalid data
-        echo("Name or password incorrect");
+        echo(json_encode(["result" => "fail","message" => "Data sent was incorrect."]));
 
     }
+}
+
+function getAccountInfo($data){
+    if(!isset($data["username"])){
+        var_dump("Invalid Data sent");
+        return;
+    }
+    $username = $data["username"];
+    // Database connection settings
+    $db = getDBLoginInfo();
+    // Establish connection to the database
+    $conn = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
+    if ($conn->connect_error) {
+        die("Connection failed: " . $conn->connect_error);
+    }
+
+    // Prepare SQL statement to check if the username exists
+    try {
+        $stmt = $conn->prepare("SELECT * FROM info WHERE username = ?");
+    } catch (mysqli_sql_exception) {
+        echo("Table 'info' was not found in database. Creating one now...");
+        createAccountInfoTable();
+        return;
+    }
+
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $stmt->store_result();
+
+    if ($stmt->num_rows > 0) {
+        // Username exists, fetch the password hash
+        $stmt->bind_result($v1,$v2, $v3, $v4, $v5);
+        $stmt->fetch();
+        echo(json_encode(["id"=>$v1, "username"=>$v2, "email"=>$v3, "age"=>$v4, "name"=>$v5]));
+    }
+    $stmt->close();
+    $conn->close();
+    return false;
+}
+
+function setAccountInfo($data){
+    // Database connection settings
+    $db = getDBLoginInfo();
+    // Establish connection to the database
+    try {
+        $conn = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
+        $stmt = $conn->prepare("INSERT INTO info (username, email, age, name) VALUES ( ?, ?, ?, ? )");
+        $stmt->bind_param("ssis", $data["username"], $data["email"], $data["age"], $data["name"]);
+        $stmt->execute();
+        $stmt->close();
+        echo(json_encode(["result" => "success"]));
+    }catch (mysqli_sql_exception){
+        echo(json_encode(["result" => "fail"]));
+    }
+}
+
+function createAccountInfoTable(){
+    // Database connection settings
+    $db = getDBLoginInfo();
+    // Establish connection to the database
+    $conn = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
+    if ($conn->connect_error) {
+        die("Connection failed: " . $conn->connect_error);
+    }
+    $stmt = $conn->prepare(
+    "CREATE TABLE info (
+    id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    username TEXT NOT NULL,
+    email TEXT NOT NULL,
+    age INT NOT NULL,
+    name TEXT NOT NULL
+    )");
+    $stmt->execute();
+    $stmt->close();
+}
+
+function createUsersTable(){
+    // Database connection settings
+    $db = getDBLoginInfo();
+    // Establish connection to the database
+    $conn = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
+    if ($conn->connect_error) {
+        die("Connection failed: " . $conn->connect_error);
+    }
+    $stmt = $conn->prepare(
+        "CREATE TABLE users (
+    id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    username TEXT NOT NULL,
+    password TEXT NOT NULL
+    )");
+    $stmt->execute();
+    $stmt->close();
 }
 
 
@@ -25,22 +117,20 @@ function login($username, $userpassword)
 {
     // Database connection settings
     $db = getDBLoginInfo();
-    $host = $db["host"];
-    $database = $db["dbname"];
-    $user = $db["username"];
-    $password = $db["password"];
-    if($password == ''){
-        $password = null;
-    }
-
     // Establish connection to the database
-    $conn = new mysqli($host, $user, $password, $database);
+    $conn = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
     }
 
     // Prepare SQL statement to check if the username exists
-    $stmt = $conn->prepare("SELECT password FROM users WHERE username = ?");
+    try {
+        $stmt = $conn->prepare("SELECT password FROM users WHERE username = ?");
+    }catch (mysqli_sql_exception){
+        createUsersTable();
+        echo("Table 'users' was not found in database. Creating one now...");
+        return;
+    }
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $stmt->store_result();
@@ -132,7 +222,13 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
             checkLogin($post); // moved code for this into its own function to prevent clutter in important areas
             break;
-        case "updateAccount":
+        case "getAccountInfo":
+            $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
+            getAccountInfo($post);
+            break;
+        case "setAccountInfo":
+            $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
+            setAccountInfo($post);
             break;
         case "signup":
             $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
@@ -148,5 +244,7 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             }
             break;
     }
+}else{
+    var_dump("{$dir} is not a valid path ");
 }
 ?>
