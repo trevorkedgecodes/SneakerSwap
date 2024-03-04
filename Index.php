@@ -10,6 +10,12 @@ function checkLogin($username, $password){
     if($username == "admin" and $password == "password"){
         return true;
     }
+    $host = 'localhost'; // temporary host name
+    $dbname = 'testdb'; // temporary db name
+    $dbuser = '[INSERT USERNAME HERE]'; // fake user name
+    $dbpass = '[INSERT PASSWORD HERE]'; // fake password
+
+
     return false;
 }
 
@@ -102,15 +108,14 @@ $dir = (explode("/",$_SERVER["REDIRECT_URL"]));//splits url directory by its "/"
 // route, you are then able to use https://CodingCuppets/api/login as the call and the $dir above
 // will contain an array of elements like ["","api","login"] after being split by the "/" char.
 
-
-if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
-    if ($dir[2] == "login") {//any route with /api/login will go here
+if(str_contains($_SERVER["REDIRECT_URL"],"api")) { /**  http://####/api *///any route with /api will go here
+    if (str_contains($_SERVER["REDIRECT_URL"],"login")) {//any route with /api/login will go here
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['name']) and isset($post['password'])) {
-            if (checkLogin($post['name'], $post['password'])) {
-                echo(json_encode([$post['name'] => "success"]));//temp return for correct login
+        if (isset($post['username']) and isset($post['password'])) {
+            if (checkLogin($post['username'], $post['password'])) {
+                echo(json_encode(["result" => "success","message" => "You are now logged in!"]));//temp return for correct login
             } else {
-                echo(json_encode([$post['name'] => "fail"]));//temp return for incorrect login
+                echo(json_encode(["result" => "fail","message" => "Username or password incorrect!"]));//temp return for incorrect login
             }
         } else {
             //TODO add else case here for invalid data
@@ -119,11 +124,11 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
         }
     } elseif ($dir[2] == "signup") {
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['name']) and isset($post['password'])) {
-            if (createAccount($post['name'], $post['password'], $post['age'], $post['dob'], $post['fullname'])) {
-                echo(json_encode([$post['name'] => "Account created successfully"]));//temp return for correct signup
+        if (isset($post['username']) and isset($post['password'])) {
+            if (createAccount($post['username'], $post['password'], $post['age'], $post['dob'], $post['fullname')) {
+                echo(json_encode([$post['username'] => "Account created successfully"]));//temp return for correct signup
             } else {
-                echo(json_encode([$post['name'] => "Failed to create account"]));//temp return for incorrect signup
+                echo(json_encode([$post['username'] => "Failed to create account"]));//temp return for incorrect signup
             }
         } else {
             echo("Missing username or password");
@@ -131,9 +136,9 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
         }
     } elseif ($dir[2] == "profile") {
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['name']) and isset($post['password'])) {
+        if (isset($post['username']) and isset($post['password'])) {
             if (isset($post['age']) and isset($post['dob']) and isset($post['fullname'])) {
-                updateProfile($post['name'], $post['password'], $post['age'], $post['dob'], $post['fullname']);
+                updateProfile($post['username'], $post['password'], $post['age'], $post['dob'], $post['fullname']);
             } else {
                 echo("Missing age or Date of Birth or Full Name");
             }
