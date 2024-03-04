@@ -131,9 +131,9 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
         }
     } elseif ($dir[2] == "profile") {
         $post = json_decode(file_get_contents('php://input'), flags: JSON_OBJECT_AS_ARRAY);
-        if (isset($post['username']) and isset($post['password'])) {
+        if (isset($post['name']) and isset($post['password'])) {
             if (isset($post['age']) and isset($post['dob']) and isset($post['fullname'])) {
-                updateProfile($post['username'], $post['password'], $post['age'], $post['dob'], $post['fullname']);
+                updateProfile($post['name'], $post['password'], $post['age'], $post['dob'], $post['fullname']);
             } else {
                 echo("Missing age or Date of Birth or Full Name");
             }
