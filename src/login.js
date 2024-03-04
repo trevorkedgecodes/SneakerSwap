@@ -11,6 +11,12 @@ function Login(props) {
 
     const navigate = useNavigate();
 
+    const onButtonClick = () => {
+        
+        navigate("/Profile")
+    }
+      
+
     // Submit button function
     const handleSubmit = async () => {
 
@@ -100,13 +106,23 @@ function Login(props) {
             <label className="errorLabel">{passwordError}</label>
         </div>
         <br />
-        <div className={"inputContainer"}>
+        <div>
             <input
                 className={"inputButton"}
                 type="button"
                 onClick={handleSubmit}
                 value={"Log in"} />
                 <label className="loginStatus">{loginStatus}</label>
+        </div>
+        <br />
+        <div>
+            Create a new account?
+            <input
+                 className={'inputButton'}
+                 type="button"
+                 onClick={onButtonClick}
+                 value="Sign up"
+      />
         </div>
     </div>
 }

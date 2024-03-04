@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import Button from '@mui/material/Button';
+// import { ToastContainer, toast } from 'react-toastify';
+// import 'react-toastify/dist/ReactToastify.css';
+// import Button from '@mui/material/Button';
 
-function profile() {
+function Profile() {
   const [input, setInput] = useState({
     email: '',
     password: '',
@@ -21,7 +21,7 @@ function profile() {
     event.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/update-user-info', {
+      const response = await fetch('../s24semesterproject-codingmuppets/api/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -42,12 +42,12 @@ function profile() {
       setUserInfo(result);
 
       // Assuming your server returns a message upon successful submission
-      toast.success(result.message || 'Form submitted successfully!');
+      alert(result.message || 'Form submitted successfully!');
     } catch (error) {
       console.error('Form Submission Error:', error.message);
 
       // Handle error if the submission fails
-      toast.error('Form submission failed. Please check the console for details.');
+      alert('Form submission failed. Please check the console for details.');
     }
   };
 
@@ -97,9 +97,14 @@ function profile() {
         </div>
         <div className="Username">
           Username <input type="text" id="Username" name="username" value={input.username} onChange={handleChange} />
-          <span>
-            <Button type="submit">Submit</Button>
-          </span>
+          <div className={"inputContainer"}>
+            <input
+                className={"inputButton"}
+                type="button"
+                onClick={handleSubmit}
+                // Finish handleSubmit function later
+                value={"Submit"} />
+        </div>
         </div>
       </form>
 
@@ -116,9 +121,9 @@ function profile() {
       )}
 
       {/* ToastContainer for displaying notifications */}
-      <ToastContainer />
+      {/* <ToastContainer /> */}
     </div>
   );
 }
 
-export default Home;
+export default Profile;

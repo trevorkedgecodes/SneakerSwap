@@ -72,24 +72,24 @@
   justify-content: flex-start;
 }
 
-/* .buttonContainer {
+.buttonContainer{
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 260px;
-} */
+}
 
-.buttonContainer {
+.loggedinButtonContainer{
   display: flex;
-  flex-direction: column;
-  align-items: flex-end; /* 将内容对齐到右边 */
-  justify-content: flex-start; /* 将内容对齐到顶部 */
-  position: absolute; /* 将元素定位到父元素的位置 */
-  top: 0; /* 与父元素顶部对齐 */
-  right: 0; /* 与父元素右边对齐 */
-  margin-top: 20px; /* 可以添加一些顶部间距 */
-  margin-right: 20px; /* 可以添加一些右侧间距 */
+  flex-direction: row;
+  align-items: center; 
+  justify-content: flex-end; 
+  position: absolute; 
+  top: 0; 
+  right: 0; 
+  margin-top: 20px; 
+  margin-right: 20px; 
 }
 
 .inputContainer {
@@ -105,6 +105,7 @@
 }
 
 .inputBox {
+  display: inline-block;
   height: 48px;
   width: 400px;
   font-size: large;

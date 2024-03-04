@@ -27,9 +27,8 @@ const Home = (props) => {
       <div>This is the landing page.</div>
 
   
-<div className={'buttonContainer'}>
   {loggedIn ? (
-    <div>
+    <div className={'loggedinButtonContainer'}>
       <input
         className={'inputButton'}
         type="button"
@@ -50,14 +49,15 @@ const Home = (props) => {
       />
     </div>
   ) : (
+    <div  className={'buttonContainer'}>
     <input
       className={'inputButton'}
       type="button"
       onClick={onButtonClick}
       value="Log in"
     />
+    </div>
   )}
-</div>
       
       {/* <div className={'buttonContainer'}>
         <input
