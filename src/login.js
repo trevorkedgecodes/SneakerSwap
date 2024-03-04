@@ -13,7 +13,7 @@ function Login(props) {
 
     const onButtonClick = () => {
         
-        navigate("/Profile")
+        navigate("/Signup")
     }
       
 
