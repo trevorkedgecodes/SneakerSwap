@@ -34,7 +34,7 @@ function Signup() {
     event.preventDefault();
 
     try {
-      const response = await fetch('/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/login', {
+      const response = await fetch('/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

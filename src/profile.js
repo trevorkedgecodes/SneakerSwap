@@ -21,7 +21,7 @@ function Profile() {
     event.preventDefault();
 
     try {
-      const response = await fetch('../s24semesterproject-codingmuppets/api/getAccountInfo', {
+      const response = await fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/profile', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,7 +54,7 @@ function Profile() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await fetch('../s24semesterproject-codingmuppets/api/getAccountInfo');
+        const response = await fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/profile');
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }

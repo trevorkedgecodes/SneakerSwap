@@ -18,6 +18,7 @@ const Home = (props) => {
       navigate('/login');
     } else {
       // Updated else block to navigate to /profile after /signup
+      
       navigate('/signup');
       navigate('/profile');
     }
