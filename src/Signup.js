@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+
 import Button from '@mui/material/Button';
 
 // Uncomment and adjust import paths if you have separate component files
@@ -84,6 +85,7 @@ function Signup() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/signup" element={<Signup />} />
         </Routes>
 
         {/* ToastContainer for displaying notifications */}
@@ -93,4 +95,4 @@ function Signup() {
   );
 }
 
-export default App;
+export default Signup;

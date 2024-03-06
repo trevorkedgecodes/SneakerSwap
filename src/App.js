@@ -2,12 +2,17 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Home from './home'
 import Login from './login'
 import Profile from './profile'
+import Signup from './Signup'
 import './App.css'
 import { useEffect, useState } from 'react'
+import "./home.js"
+import "./Signup.js"
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [username, setUsername] = useState('')
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
 
   //Set base route to '/s24semesterproject-codingmuppets'
   //Set Home page route to "/"

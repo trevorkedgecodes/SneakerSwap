@@ -3,7 +3,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Button from '@mui/material/Button';
 
-function profile() {
+function Profile() {
   const [input, setInput] = useState({
     email: '',
     password: '',
@@ -121,4 +121,4 @@ function profile() {
   );
 }
 
-export default Home;
+export default Profile;
