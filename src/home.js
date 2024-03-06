@@ -1,23 +1,27 @@
-import React from 'react'
-import { useNavigate } from 'react-router-dom'
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Home = (props) => {
-  const { loggedIn, username } = props
-  const navigate = useNavigate()
+  const { loggedIn, username } = props;
+  const navigate = useNavigate();
 
   // Button function
   const onButtonClick = () => {
-    if (loggedIn){
-        // Redirect to Search & Collection
-        // Finish later
+    if (loggedIn) {
+      // Redirect to Search & Collection
+      // Finish later
 
-        // Redirect to Profile page
-        navigate("/profile")
-
-    } else {
-        navigate("/login")
+      // Redirect to Profile page
+      navigate('/profile');
+    } else if (!loggedIn) {
+      // Updated else block with else if condition
+      navigate('/login');
     }
-  }
+    else{
+      navigate('/Signup');
+    }
+  };
+
 
   return (
     <div className="mainContainer">
@@ -26,39 +30,46 @@ const Home = (props) => {
       </div>
       <div>This is the landing page.</div>
 
-  
-<div className={'buttonContainer'}>
-  {loggedIn ? (
-    <div>
-      <input
-        className={'inputButton'}
-        type="button"
-        // onClick={onButtonClick}
-        value="Search"
-      />
-      <input
-        className={'inputButton'}
-        type="button"
-        // onClick={onButtonClick}
-        value="Collection"
-      />
-      <input
-        className={'inputButton'}
-        type="button"
-        onClick={onButtonClick}
-        value="Profile"
-      />
-    </div>
-  ) : (
-    <input
-      className={'inputButton'}
-      type="button"
-      onClick={onButtonClick}
-      value="Log in"
-    />
-  )}
-</div>
-      
+      <div className={'buttonContainer'}>
+        {loggedIn ? (
+          <div>
+            <input
+              className={'inputButton'}
+              type="button"
+              value="Search"
+            />
+            <input
+              className={'inputButton'}
+              type="button"
+              value="Collection"
+            />
+            <input
+              className={'inputButton'}
+              type="button"
+              onClick={onButtonClick}
+              value="Profile"
+            />
+          </div>
+        ) : (
+          <div>
+            <input
+              className={'inputButton'}
+              type="button"
+              onClick={() => navigate('/login')}
+              value="Log in"
+            />
+            {/* Added else if condition for logged-in user to go to signup */}
+            <input
+              className={'inputButton'}
+              type="button"
+              onClick={() => navigate('/signup')}
+              value="Sign Up"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Additional content */}
       {/* <div className={'buttonContainer'}>
         <input
           className={'inputButton'}
@@ -69,7 +80,7 @@ const Home = (props) => {
         {loggedIn ? <div>Your username is {username}</div> : <div />}
       </div> */}
     </div>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;

@@ -60,7 +60,7 @@ function Signup() {
   };
 
   return (
-    <Router>
+   
       <div className="Signup">
         <div className="header">Sign Up</div>
         <form onSubmit={handleSubmit}>
@@ -81,17 +81,12 @@ function Signup() {
           Sign In <span> <Link to="/login"><Button> Sign In</Button></Link> </span>
         </div>
         {/* Define your routes */}
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/signup" element={<Signup />} />
-        </Routes>
+      
 
         {/* ToastContainer for displaying notifications */}
         <ToastContainer />
       </div>
-    </Router>
+  
   );
 }
 
