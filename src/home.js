@@ -16,12 +16,12 @@ const Home = (props) => {
     } else if (!loggedIn) {
       // Updated else block with else if condition
       navigate('/login');
-    }
-    else{
-      navigate('/Signup');
+    } else {
+      // Updated else block to navigate to /profile after /signup
+      navigate('/signup');
+      navigate('/profile');
     }
   };
-
 
   return (
     <div className="mainContainer">
