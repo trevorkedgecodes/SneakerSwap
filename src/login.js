@@ -43,7 +43,7 @@ function Login(props) {
 
         // If both username and password is entered, try to fetch from Index.php
         try {
-            const response = await fetch("../s24semesterproject-codingmuppets/api/login", {
+            const response = await fetch("../api/login", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
