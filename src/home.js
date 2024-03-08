@@ -1,8 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from 'react-bootstrap';
 
 const Home = (props) => {
-  const { loggedIn, username } = props;
+  const { loggedIn } = props;
   const navigate = useNavigate();
 
   // Button function
@@ -18,11 +19,19 @@ const Home = (props) => {
       navigate('/login');
     } else {
       // Updated else block to navigate to /profile after /signup
-      
       navigate('/signup');
       navigate('/profile');
     }
   };
+
+  // Inline styles for buttons
+  const buttonStyle = {
+    fontSize: '1.5rem',  // Responsive font size
+    padding: '1rem 2rem',  // Responsive padding
+  };
+
+  // Media query for smaller screens
+  const mobileMediaQuery = '@media only screen and (max-width: 768px)';
 
   return (
     <div className="mainContainer">
@@ -33,53 +42,83 @@ const Home = (props) => {
 
       <div className={'buttonContainer'}>
         {loggedIn ? (
-          <div>
-            <input
-              className={'inputButton'}
-              type="button"
-              value="Search"
-            />
-            <input
-              className={'inputButton'}
-              type="button"
-              value="Collection"
-            />
-            <input
-              className={'inputButton'}
-              type="button"
+          <>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
               onClick={onButtonClick}
-              value="Profile"
-            />
-          </div>
+            >
+              Search
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={onButtonClick}
+            >
+              Collection
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={onButtonClick}
+            >
+              Profile
+            </Button>
+          </>
         ) : (
-          <div>
-            <input
-              className={'inputButton'}
-              type="button"
+          <>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
               onClick={() => navigate('/login')}
-              value="Log in"
-            />
-            {/* Added else if condition for logged-in user to go to signup */}
-            <input
-              className={'inputButton'}
-              type="button"
+            >
+              Log in
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
               onClick={() => navigate('/signup')}
-              value="Sign Up"
-            />
-          </div>
+            >
+              Sign Up
+            </Button>
+          </>
         )}
       </div>
-
-      {/* Additional content */}
-      {/* <div className={'buttonContainer'}>
-        <input
-          className={'inputButton'}
-          type="button"
-          onClick={onButtonClick}
-          value={loggedIn ? 'Click to Search' : 'Log in'}
-        />
-        {loggedIn ? <div>Your username is {username}</div> : <div />}
-      </div> */}
     </div>
   );
 };

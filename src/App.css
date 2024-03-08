@@ -1,103 +1,7 @@
-/* Common styles for both desktop and mobile */
-.App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.mainContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  max-width: 800px; /* Adjust max-width based on your preference */
-  margin: 0 auto; /* Center the container on larger screens */
-}
-
-.titleContainer {
-  display: flex;
-  flex-direction: column;
-  font-size: 3em; /* Adjust font size based on your preference */
-  font-weight: bolder;
-  align-items: center;
-  justify-content: center;
-}
-
-.resultContainer,
-.historyItem {
-  flex-direction: row;
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  margin: 10px 0; /* Add some vertical spacing */
-}
-
-.historyContainer {
-  flex-direction: column;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.buttonContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: flex-start;
-  position: absolute;
-  top: 0;
-  right: 0;
-  margin-top: 20px;
-  margin-right: 20px;
-}
-
-.inputContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.inputContainer > .errorLabel {
-  color: red;
-  font-size: 12px;
-}
-
-.inputBox {
-  height: 48px;
-  width: 100%;
-  max-width: 400px;
-  font-size: 16px; /* Adjust font size based on your preference */
-  border-radius: 8px;
-  border: 1px solid grey;
-  padding: 8px;
-}
-
 /* Additional mobile-specific adjustments */
 @media only screen and (max-width: 768px) {
   .titleContainer {
-    font-size: 2em; /* Adjust font size for smaller screens */
+    font-size: 2em;
   }
 
   .resultContainer,
@@ -113,4 +17,57 @@
     position: static;
     margin: 20px 0;
   }
+
+  .inputBox {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  /* Make buttons smaller for mobile devices */
+  .mobile-button {
+    font-size: 14px; /* Adjust the font size */
+    padding: 8px 16px; /* Adjust padding as needed */
+  }
+}
+
+/* Additional styles for iPhone 5 */
+@media only screen and (max-width: 320px) {
+  .titleContainer {
+    font-size: 1.5em;
+  }
+
+  .resultContainer,
+  .historyItem {
+    flex-direction: column;
+    width: 100%;
+    margin: 10px 0;
+  }
+
+  .buttonContainer {
+    align-items: center;
+    justify-content: center;
+    position: static;
+    margin: 20px 0;
+  }
+
+  .inputBox {
+    height: 32px;
+    font-size: 12px;
+  }
+
+  /* Make buttons smaller for iPhone 5 */
+  .mobile-button {
+    font-size: 12px; /* Adjust the font size */
+    padding: 6px 12px; /* Adjust padding as needed */
+  }
+
+  /* Additional adjustments for specific pages */
+  body.landing-page .titleContainer,
+  body.search-page .titleContainer,
+  body.collection-page .titleContainer,
+  body.profile-page .titleContainer {
+    font-size: 1.2em; /* Adjust font size for specific pages */
+  }
+
+  /* Add more specific adjustments for other elements on these pages if needed */
 }
