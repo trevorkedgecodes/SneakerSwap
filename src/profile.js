@@ -1,127 +1,195 @@
 import React, { useState, useEffect } from 'react';
-// import { ToastContainer, toast } from 'react-toastify';
-// import 'react-toastify/dist/ReactToastify.css';
-// import Button from '@mui/material/Button';
+import { useNavigate } from 'react-router-dom'
 
-function Profile() {
-  const [input, setInput] = useState({
-    email: '',
-    password: '',
+
+function Profile(props) {
+  const { username } = props
+  const navigate = useNavigate()
+
+  const [userInfo, setUserInfo] = useState({
+    id: '',
     username: '',
+    email: '',
     age: '',
-    fullLegalName: '',
+    name: ''
   });
-  const [userInfo, setUserInfo] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [newUserInfo, setNewUserInfo] = useState({
+    email: '',
+    age: '',
+    name: ''
+  });
 
-  const handleChange = (event) => {
-    setInput({ ...input, [event.target.name]: event.target.value });
-  };
+  useEffect(() => {
+    fetchUserInfo(username);
+  }, [username]);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  // Button function
+  const onButtonClick = () => {
+    navigate("/")
+  }
 
+
+  const fetchUserInfo = async (username) => {
     try {
-      const response = await fetch('../s24semesterproject-codingmuppets/api/signup', {
+      const response = await fetch('../api/getAccountInfo', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ username }) 
       });
 
-      console.log('Server Response:', response);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+      if (response.ok) {
+        const userData = await response.json();
+        setUserInfo(userData);
+        setNewUserInfo({
+          email: userInfo.email,
+          age: userInfo.age,
+          name: userInfo.name
+        });
+      } else {
+        console.error('Failed to fetch user info');
       }
-
-      const result = await response.json();
-      console.log('Server Result:', result);
-
-      // Set the user information in the state
-      setUserInfo(result);
-
-      // Assuming your server returns a message upon successful submission
-      alert(result.message || 'Form submitted successfully!');
     } catch (error) {
-      console.error('Form Submission Error:', error.message);
-
-      // Handle error if the submission fails
-      alert('Form submission failed. Please check the console for details.');
+      console.error('Error:', error);
     }
   };
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch('http://localhost:3000/api/user');
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
+  const handleEditClick = () => {
+    setEditing(true);
+    setNewUserInfo({
+      email: userInfo.email,
+      age: userInfo.age,
+      name: userInfo.name
+    });
+  };
 
-        const data = await response.json();
-        console.log('User Information:', data); // Log the received data
-        setUserInfo(data);
+  const handleCancelEdit = () => {
+    setEditing(false);
+    setNewUserInfo({
+      email: userInfo.email,
+      age: userInfo.age,
+      name: userInfo.name
+    });
+  };
 
-        // Set the input fields to the fetched user data
-        setInput({
-          email: data.email,
-          password: data.password,
-          username: data.username,
-          age: data.age,
-          fullLegalName: data.fullLegalName,
+  const handleSaveEdit = async () => {
+    try {
+      const response = await fetch('../api/setAccountInfo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: username, 
+          email: newUserInfo.email,
+          age: newUserInfo.age,
+          name: newUserInfo.name
+        })
+      });
+
+      if (response.ok) {
+        setUserInfo({
+          ...userInfo,
+          email: newUserInfo.email,
+          age: newUserInfo.age,
+          name: newUserInfo.name
         });
-      } catch (error) {
-        console.error('Error fetching user data:', error.message);
+        setEditing(false);
+      } else {
+        console.error('Failed to update user info');
       }
-    };
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
 
-    fetchUserData();
-  }, []);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setNewUserInfo({
+      ...newUserInfo,
+      [name]: value
+    });
+  };
 
   return (
-    <div className="profile">
-      <div className="header">Profile Page</div>
-      <form onSubmit={handleSubmit}>
-        <div className="Email">
-          Email <input type="text" id="Email" name="email" value={input.email} onChange={handleChange} />
+    
+    <div className={"mainContainer"}>
+
+<div className={'loggedinButtonContainer'}>
+      <input
+        className={'inputButton'}
+        type="button"
+        onClick={onButtonClick}
+        value="Home"
+      />
+    </div>
+
+        <div className={"titleContainer"}>
+            <div>Profile</div>
         </div>
-        <div className="Password">
-          Password <input type="text" id="Password" name="password" value={input.password} onChange={handleChange} />
+        <br />
+        <div className={"inputContainer"}>
+          ID: {userInfo.id}
         </div>
-        <div className="Age">
-          Age <input type="text" id="Age" name="age" value={input.age} onChange={handleChange} />
+        <br />
+        <div className={"inputContainer"}>
+          Username: {userInfo.username}
         </div>
-        <div className="FullLegalName">
-          Full Legal Name <input type="text" id="FullLegalName" name="fullLegalName" value={input.fullLegalName} onChange={handleChange} />
+        <br />
+        <div>
+          Email: {editing ? <input
+                className={"inputBox"}
+                name="email"
+                type="text"
+                value={newUserInfo.email}
+                onChange={handleChange}
+                /> : userInfo.email}
         </div>
-        <div className="Username">
-          Username <input type="text" id="Username" name="username" value={input.username} onChange={handleChange} />
-          <div className={"inputContainer"}>
+        <br />
+        <div>
+          age: {editing ? <input
+                className={"inputBox"}
+                name="age"
+                type="text"
+                value={newUserInfo.age}
+                onChange={handleChange}
+                /> : userInfo.age}
+        </div>
+        <br />
+        <div>
+          Name: {editing ? <input
+                className={"inputBox"}
+                name="name"
+                type="text"
+                value={newUserInfo.name}
+                onChange={handleChange}
+                /> : userInfo.name}
+        </div>
+        <br />
+        {editing ? (
+          <div>
             <input
-                className={"inputButton"}
-                type="button"
-                onClick={handleSubmit}
-                // Finish handleSubmit function later
-                value={"Submit"} />
-        </div>
-        </div>
-      </form>
-
-      {/* Display user information */}
-      {userInfo && (
-        <div className="userInfo">
-          <h2>User Information</h2>
-          <p>Email: {userInfo.email}</p>
-          <p>Password: {userInfo.password}</p>
-          <p>Full Legal Name: {userInfo.fullLegalName}</p>
-          <p>Age: {userInfo.age}</p>
-          <p>Username: {userInfo.username}</p>
-        </div>
-      )}
-
-      {/* ToastContainer for displaying notifications */}
-      {/* <ToastContainer /> */}
+              className={"inputButton"}
+              type="button"
+              onClick={handleSaveEdit}
+              value={"Save"} />
+            <input
+              className={"inputButton"}
+              type="button"
+              onClick={handleCancelEdit}
+              value={"Cancel"} />
+          </div>
+        ) : (
+          <div>
+            <input
+              className={"inputButton"}
+              type="button"
+              onClick={handleEditClick}
+              value={"Edit"} />
+          </div>
+        )}
     </div>
   );
 }

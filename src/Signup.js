@@ -1,102 +1,149 @@
 import React, { useState } from 'react';
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
-// import { ToastContainer, toast } from 'react-toastify';
-// import 'react-toastify/dist/ReactToastify.css';
-// import Button from '@mui/material/Button';
+import { useNavigate } from 'react-router-dom';
 
-// Uncomment and adjust import paths if you have separate component files
-// import Home from './components/Home';
-// import Login from './components/Login';
-// import Profile from './components/Profile';
 
-// function Home() {
-//   return <div>Home Component</div>; // Replace with your Home component
-// }
+function Signup(props) {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('');
+    const [usernameError, setUsernameError] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+    const [emailError, setEmailError] = useState("");
 
-// function Login() {
-//   return <div>Login Component</div>; // Replace with your Login component
-// }
+    const [signupStatus, setSignupStatus] = useState('');
 
-// function Profile() {
-//   return <div>Profile Component</div>; // Replace with your Profile component
-// }
+    const navigate = useNavigate();
 
-function Signup() {
-  const [input, setInput] = useState({ Email: '', Password: '', Username: '' });
+    const onButtonClick = () => {
+        navigate("/login")
+    }
+      
 
-  const handleChange = (event) => {
-    setInput({ ...input, [event.target.name]: event.target.value });
-  };
+    // Submit button function
+    const handleSubmit = async () => {
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+        // Display when no username is entered
+        if ("" === username) {
+            setUsernameError("Please enter your username");
+            return;
+        }
 
-    try {
-      const response = await fetch('/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(input),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+        // Display when no password is entered
+        if ("" === password) {
+            setPasswordError("Please enter a password");
+            return;
+        }
+         
+        // Display when no password is entered
+         if ("" === email) {
+          setPasswordError("Please enter an email");
+          return;
       }
 
-      const data = await response.json();
-      console.log('Server Response:', data);
 
-      // Assuming your server returns a message upon successful submission
+        // If both username and password is entered, try to fetch from Index.php
+        try {
+            const response = await fetch("../api/signup", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password, username }),
+         })
+            const data = await response.json();
 
-      // toast.success(result.message || 'Form submitted successfully!');
-      alert(data.message || 'Form submitted successfully!');
+            // Username and password matches
+            // if (data.result === 'success') {
+            //     // Showing login status
+            //     setLoginStatus("Login successful")
+            //     console.log("Logged in", data.message)
+            //     window.alert("Login successful")
 
-    } catch (error) {
-      console.error('Form Submission Error:', error.message);
+            //     // Set login status of landing page
+            //     setUsername(username)
+            //     props.setLoggedIn(true); 
+            //     props.setUsername(username); 
 
-      // Handle error if the submission fails
-      alert('Form submission failed. Please check the console for details.');
-    }
-  };
+            //     // Redirect to profile page
+            //     navigate("/")
+            // } else {
 
-  return (
-      <div className="Signup">
-        <div className="header">Sign Up</div>
-        <form onSubmit={handleSubmit}>
-          <div className="Email">
-            Email <input type="email" id="Email" name="Email" value={input.Email} onChange={handleChange} />
-          </div>
-          <div className="Password">
-            Password <input type="password" id="Password" name="Password" value={input.Password} onChange={handleChange} />
-          </div>
-          <div className="Username">
-            Username <input type="text" id="Username" name="Username" value={input.Username} onChange={handleChange} />
-            <div>
+            //     // Login failed
+            //     setLoginStatus(data.result);
+            // }
+
+            if (response.ok) {
+              // Showing login status
+              window.alert("Signup successful")
+              console.log("Signup successful", data.message)
+              setSignupStatus("Signup successful");
+              navigate("/Login")
+            } else {
+              setSignupStatus(data.error);
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            setSignupStatus('An error occurred');
+        }
+    };
+
+  
+
+    
+
+    return <div className={"mainContainer"}>
+        <div className={"titleContainer"}>
+            <div>Signup</div>
+        </div>
+        <br />
+        <div className={"inputContainer"}>
+            <input
+                value={email}
+                placeholder="Enter your email here"
+                onChange={ev => setEmail(ev.target.value)}
+                className={"inputBox"} />
+            <label className="errorLabel">{emailError}</label>
+        </div>
+        <br />
+        <div className={"inputContainer"}>
+            <input
+                value={password}
+                type="password"
+                placeholder="Enter your password here"
+                onChange={ev => setPassword(ev.target.value)}
+                className={"inputBox"} />
+            <label className="errorLabel">{passwordError}</label>
+        </div>
+        <br />
+        <div className={"inputContainer"}>
+            <input
+                value={username}
+                placeholder="Enter your username here"
+                onChange={ev => setUsername(ev.target.value)}
+                className={"inputBox"} />
+            <label className="errorLabel">{usernameError}</label>
+        </div>
+        <br />
+        <div>
             <input
                 className={"inputButton"}
                 type="button"
                 onClick={handleSubmit}
-                // Finish handleSubmit function later
-                value={"Submit"} />
+                value={"Sign up"} />
+                <label className="signupStatus">{signupStatus}</label>
         </div>
-          </div>
-        </form>
-        <div className="Sign In">
-          Sign In 
-          <span> 
-            <Link to="/login"><input
-                className={"inputButton"}
-                type="button"
-                onClick={handleSubmit}
-                // Finish handleSubmit function later
-                value={"Submit"} />
-                </Link> 
-                </span>
+        <br />
+        <div>
+            Already has an account?
+            <input
+                 className={'inputButton'}
+                 type="button"
+                 onClick={onButtonClick}
+                 value="Log in"
+      />
         </div>
-        {/* Define your routes */}
-      </div>
-  );
+    </div>
 }
 
 export default Signup;

@@ -12,7 +12,9 @@ const Home = (props) => {
         // Finish later
 
         // Redirect to Profile page
-        navigate("/profile")
+        //props.setUsername(username); 
+
+        navigate('/profile', { state: { username: props.username } });
 
     } else {
         navigate("/login")
