@@ -1,124 +1,95 @@
-import React, { useState, useEffect } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import Button from '@mui/material/Button';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from 'react-bootstrap';
 
-function Profile() {
-  const [input, setInput] = useState({
-    email: '',
-    password: '',
-    username: '',
-    age: '',
-    fullLegalName: '',
-  });
-  const [userInfo, setUserInfo] = useState(null);
+const Home = (props) => {
+  const { loggedIn } = props;
+  const navigate = useNavigate();
 
-  const handleChange = (event) => {
-    setInput({ ...input, [event.target.name]: event.target.value });
-  };
+  // Button function
+  const onButtonClick = () => {
+    if (loggedIn) {
+      // Redirect to Search & Collection
+      // Finish later
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    try {
-      const response = await fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/getAccountInfo', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(input),
-      });
-
-      console.log('Server Response:', response);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const result = await response.json();
-      console.log('Server Result:', result);
-
-      // Set the user information in the state
-      setUserInfo(result);
-
-      // Assuming your server returns a message upon successful submission
-      toast.success(result.message || 'Form submitted successfully!');
-    } catch (error) {
-      console.error('Form Submission Error:', error.message);
-
-      // Handle error if the submission fails
-      toast.error('Form submission failed. Please check the console for details.');
+      // Redirect to Profile page
+      navigate('/profile');
+    } else if (!loggedIn) {
+      // Updated else block with else if condition
+      navigate('/login');
+    } else {
+      // Updated else block to navigate to /profile after /signup
+      navigate('/signup');
+      navigate('/profile');
     }
   };
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/api/setAccountInfo');
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-
-        const data = await response.json();
-        console.log('User Information:', data); // Log the received data
-        setUserInfo(data);
-
-        // Set the input fields to the fetched user data
-        setInput({
-          email: data.email,
-          password: data.password,
-          username: data.username,
-          age: data.age,
-          fullLegalName: data.fullLegalName,
-        });
-      } catch (error) {
-        console.error('Error fetching user data:', error.message);
-      }
-    };
-
-    fetchUserData();
-  }, []);
+  // Responsive button styles
+  const buttonStyle = {
+    fontSize: '3vw',      // Adjust font size based on viewport width
+    padding: '2vh 4vw',   // Adjust padding based on viewport width and height
+    maxWidth: '80vw',     // Set a maximum width in viewport width units
+    maxHeight: '80vh',    // Set a maximum height in viewport height units
+  };
 
   return (
-    <div className="profile">
-      <div className="header">Profile Page</div>
-      <form onSubmit={handleSubmit}>
-        <div className="Email">
-          Email <input type="text" id="Email" name="email" value={input.email} onChange={handleChange} />
-        </div>
-        <div className="Password">
-          Password <input type="text" id="Password" name="password" value={input.password} onChange={handleChange} />
-        </div>
-        <div className="Age">
-          Age <input type="text" id="Age" name="age" value={input.age} onChange={handleChange} />
-        </div>
-        <div className="FullLegalName">
-          Full Legal Name <input type="text" id="FullLegalName" name="fullLegalName" value={input.fullLegalName} onChange={handleChange} />
-        </div>
-        <div className="Username">
-          Username <input type="text" id="Username" name="username" value={input.username} onChange={handleChange} />
-          <span>
-            <Button type="submit">Submit</Button>
-          </span>
-        </div>
-      </form>
+    <div className="mainContainer">
+      <div className={'titleContainer'}>
+        <div>Welcome!</div>
+      </div>
+      <div>This is the landing page.</div>
 
-      {/* Display user information */}
-      {userInfo && (
-        <div className="userInfo">
-          <h2>User Information</h2>
-          <p>Email: {userInfo.email}</p>
-          <p>Password: {userInfo.password}</p>
-          <p>Full Legal Name: {userInfo.fullLegalName}</p>
-          <p>Age: {userInfo.age}</p>
-          <p>Username: {userInfo.username}</p>
-        </div>
-      )}
-
-      {/* ToastContainer for displaying notifications */}
-      <ToastContainer />
+      <div className={'buttonContainer'}>
+        {loggedIn ? (
+          <>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={buttonStyle}
+              onClick={onButtonClick}
+            >
+              Search
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={buttonStyle}
+              onClick={onButtonClick}
+            >
+              Collection
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={buttonStyle}
+              onClick={onButtonClick}
+            >
+              Profile
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={buttonStyle}
+              onClick={() => navigate('/login')}
+            >
+              Log in
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={buttonStyle}
+              onClick={() => navigate('/signup')}
+            >
+              Sign Up
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   );
-}
+};
 
-export default Profile;
+export default Home;
