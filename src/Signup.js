@@ -2,25 +2,18 @@ import React, { useState } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-
-
 import Button from '@mui/material/Button';
 
-// Uncomment and adjust import paths if you have separate component files
-// import Home from './components/Home';
-// import Login from './components/Login';
-// import Profile from './components/Profile';
-
 function Home() {
-  return <div>Home Component</div>; // Replace with your Home component
+  return <div>Home Component</div>;
 }
 
 function Login() {
-  return <div>Login Component</div>; // Replace with your Login component
+  return <div>Login Component</div>;
 }
 
 function Profile() {
-  return <div>Profile Component</div>; // Replace with your Profile component
+  return <div>Profile Component</div>;
 }
 
 function Signup() {
@@ -49,8 +42,21 @@ function Signup() {
       const result = await response.json();
       console.log('Server Response:', result);
 
-      // Assuming your server returns a message upon successful submission
-      toast.success(result.message || 'Form submitted successfully!');
+      if (result.error) {
+        if (result.error.includes('associated with that email')) {
+          // Display a specific toast for the email already associated with an account
+          toast.error("There's an account associated with that email.");
+        } else if (result.error.includes('associated with that username')) {
+          // Display a specific toast for the username already associated with an account
+          toast.error("There's an account associated with that username.");
+        } else {
+          // Display a generic error toast for other errors
+          toast.error(result.error);
+        }
+      } else {
+        // Assuming your server returns a message upon successful submission
+        toast.success(result.message || 'Form submitted successfully!');
+      }
     } catch (error) {
       console.error('Form Submission Error:', error.message);
 
@@ -60,33 +66,28 @@ function Signup() {
   };
 
   return (
-   
-      <div className="Signup">
-        <div className="header">Sign Up</div>
-        <form onSubmit={handleSubmit}>
-          <div className="Email">
-            Email <input type="email" id="Email" name="Email" value={input.Email} onChange={handleChange} />
-          </div>
-          <div className="Password">
-            Password <input type="password" id="Password" name="Password" value={input.Password} onChange={handleChange} />
-          </div>
-          <div className="Username">
-            Username <input type="text" id="Username" name="Username" value={input.Username} onChange={handleChange} />
-            <span>
-              <Button type="submit">Submit</Button>
-            </span>
-          </div>
-        </form>
-        <div className="Sign In">
-          Sign In <span> <Link to="/login"><Button> Sign In</Button></Link> </span>
+    <div className="Signup">
+      <div className="header">Sign Up</div>
+      <form onSubmit={handleSubmit}>
+        <div className="Email">
+          Email <input type="email" id="Email" name="Email" value={input.Email} onChange={handleChange} />
         </div>
-        {/* Define your routes */}
-      
-
-        {/* ToastContainer for displaying notifications */}
-        <ToastContainer />
+        <div className="Password">
+          Password <input type="password" id="Password" name="Password" value={input.Password} onChange={handleChange} />
+        </div>
+        <div className="Username">
+          Username <input type="text" id="Username" name="Username" value={input.Username} onChange={handleChange} />
+          <span>
+            <Button type="submit">Submit</Button>
+          </span>
+        </div>
+      </form>
+      <div className="Sign In">
+        Sign In <span> <Link to="/login"><Button> Sign In</Button></Link> </span>
       </div>
-  
+      {/* Define your routes */}
+      <ToastContainer />
+    </div>
   );
 }
 
