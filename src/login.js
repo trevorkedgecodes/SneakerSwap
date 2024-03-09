@@ -69,6 +69,8 @@ function Login(props) {
             } else {
 
                 // Login failed
+                window.alert("Username/Password incorrect")
+
                 setLoginStatus(data.result);
             }
 
@@ -106,13 +108,13 @@ function Login(props) {
             <label className="errorLabel">{passwordError}</label>
         </div>
         <br />
-        <div>
+        <div className={"inputContainer"}>
             <input
                 className={"inputButton"}
-                type="button"
+                type="ClickButton"
                 onClick={handleSubmit}
                 value={"Log in"} />
-                <label className="loginStatus">{loginStatus}</label>
+                <label className="errorLabel">{loginStatus}</label>
         </div>
         <br />
         <div>
@@ -123,6 +125,17 @@ function Login(props) {
                  onClick={onButtonClick}
                  value="Sign up"
       />
+      
+        </div>
+        <br />
+        <div>
+            <input
+                 className={'button'}
+                 type="button"
+                 onClick={onButtonClick}
+                 value="Forget Username/Password?"
+      />
+      
         </div>
     </div>
 }

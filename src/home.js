@@ -1,9 +1,18 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'
+
 
 const Home = (props) => {
   const { loggedIn, username } = props
   const navigate = useNavigate()
+
+  const loginClick = () => {
+    navigate('/login')
+  }
+
+  const signupClick = () => {
+    navigate('/signup')
+  }
 
   // Button function
   const onButtonClick = () => {
@@ -12,9 +21,9 @@ const Home = (props) => {
         // Finish later
 
         // Redirect to Profile page
-        //props.setUsername(username); 
+        //props.setUsername(username);    
+        navigate('/profile', { state: { username: username } });
 
-        navigate('/profile', { state: { username: props.username } });
 
     } else {
         navigate("/login")
@@ -23,14 +32,15 @@ const Home = (props) => {
 
   return (
     <div className="mainContainer">
-      <div className={'titleContainer'}>
-        <div>Welcome!</div>
-      </div>
-      <div>This is the landing page.</div>
-
+        {loggedIn ? (< div className='titleContainer'>Welcome!  {username}</div>
+           ): (<div>
+            <div className='titleContainer'>Welcome! </div>
+              <div>This is the landing page.
+                <br />Please log in to use our website!</div>
+              </div>)}
   
   {loggedIn ? (
-    <div className={'loggedinButtonContainer'}>
+    <div className={'navContainer'}>
       <input
         className={'inputButton'}
         type="button"
@@ -51,13 +61,21 @@ const Home = (props) => {
       />
     </div>
   ) : (
-    <div  className={'buttonContainer'}>
-    <input
-      className={'inputButton'}
-      type="button"
-      onClick={onButtonClick}
-      value="Log in"
-    />
+    <div  className={'navContainer'}>
+      
+      <input
+        className={'inputButton'}
+        type="button"
+        onClick={loginClick}
+       value="Log in"
+      />
+      <input
+        className={'inputButton'}
+        type="ClickButton"
+        onClick={signupClick}
+        value="Sign up"
+       />
+    
     </div>
   )}
       

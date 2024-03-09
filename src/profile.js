@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 
 
-function Profile(props) {
-  const { username } = props
+const Profile = (props) =>{
+  const location = useLocation();
+  const username = location.state.username;
   const navigate = useNavigate()
 
   const [userInfo, setUserInfo] = useState({
@@ -21,40 +22,41 @@ function Profile(props) {
   });
 
   useEffect(() => {
-    fetchUserInfo(username);
-  }, [username]);
+    
+    const fetchUserInfo = async () => {
+      try {
+        const response = await fetch('../api/getAccountInfo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: `{"username":"${username}"}`
+        });
+  
+        if (response.ok) {
+          const userData = await response.json();
+          setUserInfo(userData);
+          setNewUserInfo({
+            email: userData.email,
+            age: userData.age,
+            name: userData.name
+          });
+        } else {
+          console.error('Failed to fetch user info');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    };
+
+    fetchUserInfo();
+  }, [username]); 
 
   // Button function
   const onButtonClick = () => {
     navigate("/")
   }
 
-
-  const fetchUserInfo = async (username) => {
-    try {
-      const response = await fetch('../api/getAccountInfo', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ username }) 
-      });
-
-      if (response.ok) {
-        const userData = await response.json();
-        setUserInfo(userData);
-        setNewUserInfo({
-          email: userInfo.email,
-          age: userInfo.age,
-          name: userInfo.name
-        });
-      } else {
-        console.error('Failed to fetch user info');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-    }
-  };
 
   const handleEditClick = () => {
     setEditing(true);
@@ -82,7 +84,7 @@ function Profile(props) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          username: username, 
+          username: userInfo.username, 
           email: newUserInfo.email,
           age: newUserInfo.age,
           name: newUserInfo.name
@@ -97,6 +99,7 @@ function Profile(props) {
           name: newUserInfo.name
         });
         setEditing(false);
+        window.alert("Profile updated successfully")
       } else {
         console.error('Failed to update user info');
       }
@@ -117,10 +120,10 @@ function Profile(props) {
     
     <div className={"mainContainer"}>
 
-<div className={'loggedinButtonContainer'}>
+<div className={'navContainer'}>
       <input
         className={'inputButton'}
-        type="button"
+        type="ClickButton"
         onClick={onButtonClick}
         value="Home"
       />
@@ -185,7 +188,7 @@ function Profile(props) {
           <div>
             <input
               className={"inputButton"}
-              type="button"
+              type="ClickButton"
               onClick={handleEditClick}
               value={"Edit"} />
           </div>

@@ -36,7 +36,7 @@ function Signup(props) {
          
         // Display when no password is entered
          if ("" === email) {
-          setPasswordError("Please enter an email");
+          setEmailError("Please enter an email");
           return;
       }
 
@@ -80,6 +80,8 @@ function Signup(props) {
               navigate("/Login")
             } else {
               setSignupStatus(data.error);
+              window.alert("Signup failed")
+              console.log("Signup failed", data.message)
             }
 
         } catch (error) {
@@ -128,7 +130,7 @@ function Signup(props) {
         <div>
             <input
                 className={"inputButton"}
-                type="button"
+                type="ClickButton"
                 onClick={handleSubmit}
                 value={"Sign up"} />
                 <label className="signupStatus">{signupStatus}</label>
