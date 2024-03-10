@@ -282,4 +282,38 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
 }else{
     var_dump("{$dir} is not a valid path ");
 }
+
+
+
+/**API route data parsing*/
+$dir = $_SERVER["REDIRECT_URL"];
+$rootFile = (array_reverse(explode("\\",__FILE__))[0]);
+$dir = str_replace($rootFile."/","",$_SERVER["REDIRECT_URL"]);
+$dir = explode("/",$dir);
+$dir = array_reverse($dir);
+// The way this works below is that with the .htaccess setting this as the main file for any url
+// route, you are then able to use https://CodingCuppets/api/login as the call and the $dir above
+// will contain an array of elements like ["","api","login"] after being split by the "/" char.
+if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
+    switch ($dir[0]){
+        case "login":
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            checkLogin($post); // moved code for this into its own function to prevent clutter in important areas
+            break;
+        case "getAccountInfo":
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            getAccountInfo($post);
+            break;
+        case "setAccountInfo":
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            setAccountInfo($post);
+            break;
+        case "signup":
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            createAccount($post);
+            break;
+    }
+}else{
+    var_dump("{$dir} is not a valid path ");
+}
 ?>
