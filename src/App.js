@@ -27,7 +27,8 @@ function App() {
           <Route path="/login" element={<Login setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
           <Route path="/profile" element={<Profile setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
           <Route path="/Signup" element={<Signup setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
-          <Route path="/Signup" element={<Signup setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
+          <Route path="/collectionpage" element={<Signup setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
+          <Route path="/additempage" element={<Signup setLoggedIn={setLoggedIn} setUsername={setUsername} />} />
         </Routes>
       </BrowserRouter>
     </div>

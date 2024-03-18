@@ -13,14 +13,18 @@ const Home = (props) => {
       // Finish later
 
       // Redirect to Profile page
+      navigate('/collectionpage')
       navigate('/profile');
+      navigate('/collectionpage');
     } else if (!loggedIn) {
       // Updated else block with else if condition
       navigate('/login');
+      navigate('/collectionpage');
     } else {
       // Updated else block to navigate to /profile after /signup
       navigate('/signup');
       navigate('/profile');
+      navigate('/collectionpage');
     }
   };
 
@@ -113,6 +117,20 @@ const Home = (props) => {
                 },
               }}
               onClick={() => navigate('/signup')}
+            >
+              Sign Up
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={() => navigate('/collectionpage')}
             >
               Sign Up
             </Button>
