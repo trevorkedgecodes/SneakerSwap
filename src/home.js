@@ -1,31 +1,14 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // Import Link and useNavigate
 import { Button } from 'react-bootstrap';
 
 const Home = (props) => {
   const { loggedIn } = props;
-  const navigate = useNavigate();
+  const navigate = useNavigate(); // Use navigate hook
 
   // Button function
-  const onButtonClick = () => {
-    if (loggedIn) {
-      // Redirect to Search & Collection
-      // Finish later
-
-      // Redirect to Profile page
-      navigate('/collectionpage')
-      navigate('/profile');
-      navigate('/collectionpage');
-    } else if (!loggedIn) {
-      // Updated else block with else if condition
-      navigate('/login');
-      navigate('/collectionpage');
-    } else {
-      // Updated else block to navigate to /profile after /signup
-      navigate('/signup');
-      navigate('/profile');
-      navigate('/collectionpage');
-    }
+  const onButtonClick = (path) => {
+    navigate(path);
   };
 
   // Inline styles for buttons
@@ -45,6 +28,22 @@ const Home = (props) => {
       <div>This is the landing page.</div>
 
       <div className={'buttonContainer'}>
+        {/* Use Link instead of onClick */}
+        <Link to="/collectionpage">
+          <Button
+            className="inputButton"
+            variant="primary"
+            style={{
+              ...buttonStyle,
+              [mobileMediaQuery]: {
+                fontSize: '1rem',
+                padding: '0.5rem 1rem',
+              },
+            }}
+          >
+            Collection
+          </Button>
+        </Link>
         {loggedIn ? (
           <>
             <Button
@@ -57,35 +56,7 @@ const Home = (props) => {
                   padding: '0.5rem 1rem',
                 },
               }}
-              onClick={onButtonClick}
-            >
-              Search
-            </Button>
-            <Button
-              className="inputButton"
-              variant="primary"
-              style={{
-                ...buttonStyle,
-                [mobileMediaQuery]: {
-                  fontSize: '1rem',
-                  padding: '0.5rem 1rem',
-                },
-              }}
-              onClick={onButtonClick}
-            >
-              Collection
-            </Button>
-            <Button
-              className="inputButton"
-              variant="primary"
-              style={{
-                ...buttonStyle,
-                [mobileMediaQuery]: {
-                  fontSize: '1rem',
-                  padding: '0.5rem 1rem',
-                },
-              }}
-              onClick={onButtonClick}
+              onClick={() => onButtonClick('/profile')}
             >
               Profile
             </Button>
@@ -102,7 +73,7 @@ const Home = (props) => {
                   padding: '0.5rem 1rem',
                 },
               }}
-              onClick={() => navigate('/login')}
+              onClick={() => onButtonClick('/login')}
             >
               Log in
             </Button>
@@ -116,21 +87,7 @@ const Home = (props) => {
                   padding: '0.5rem 1rem',
                 },
               }}
-              onClick={() => navigate('/signup')}
-            >
-              Sign Up
-            </Button>
-            <Button
-              className="inputButton"
-              variant="primary"
-              style={{
-                ...buttonStyle,
-                [mobileMediaQuery]: {
-                  fontSize: '1rem',
-                  padding: '0.5rem 1rem',
-                },
-              }}
-              onClick={() => navigate('/collectionpage')}
+              onClick={() => onButtonClick('/signup')}
             >
               Sign Up
             </Button>

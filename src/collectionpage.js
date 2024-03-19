@@ -1,19 +1,17 @@
-// src/components/CollectionPage.js
 import React, { useState, useEffect } from 'react';
-import Home from './home';
+import { Link } from 'react-router-dom';
 
-const CollectionPage = ({ goToAddItem }) => {
-  const [collection, setCollection] = useState([]);
-  const [showHome, setShowHome] = useState(true);
+const CollectionPage = () => {
+  const [collections, setCollections] = useState([]);
 
   useEffect(() => {
-    // Fetch data from your backend and update the collection state
-    // For simplicity, let's assume the backend returns an array of items
+    // Fetch data from your backend and update the collections state
+    // Replace 'YOUR_BACKEND_API_ENDPOINT' with the actual endpoint
     const fetchData = async () => {
       try {
-        const response = await fetch('YOUR_BACKEND_API_ENDPOINT');
+        const response = await fetch('/api/collections'); // Updated endpoint
         const data = await response.json();
-        setCollection(data);
+        setCollections(data); // Assuming data is an array of collections
       } catch (error) {
         console.error('Error fetching data:', error);
       }
@@ -22,38 +20,34 @@ const CollectionPage = ({ goToAddItem }) => {
     fetchData();
   }, []);
 
-  const goBack = () => {
-    setShowHome(true);  // Show the Home component for navigation back to landing page
-  };
-
   return (
     <div>
       <header>
-        <h1>Collection Page</h1>
+        <h1>Collections</h1>
       </header>
-      {showHome ? (
-        <Home />
-      ) : (
-        <>
-          <button onClick={() => setShowHome(true)}>Go back to Landing Page</button>
-          <button onClick={goToAddItem}>Add Item</button>
-          <div>
-            {/* Display your collection data here */}
-            {collection.length === 0 ? (
-              <p>No items in the collection.</p>
-            ) : (
-              <ul>
-                {collection.map((item) => (
-                  <li key={item.id}>
-                    <p>{item.name}</p>
-                    {/* Add more details as needed */}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </>
-      )}
+
+      <Link to="/">
+        <button>Go to Landing Page</button>
+      </Link>
+      <Link to="/additempage">
+        <button>Add Item</button>
+      </Link>
+
+      <div>
+        {/* Conditional rendering based on the availability of collections */}
+        {collections.length > 0 ? (
+          <ul>
+            {collections.map((collection, index) => (
+              <li key={index}>
+                <Link to={`/collection/${collection.id}`}>{collection.name}</Link>
+                {/* Assuming each collection has a unique id */}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No collections available.</p>
+        )}
+      </div>
     </div>
   );
 };
