@@ -3,22 +3,35 @@ import { Link } from 'react-router-dom';
 
 const CollectionPage = () => {
   const [collections, setCollections] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Fetch data from your backend and update the collections state
-    // Replace 'YOUR_BACKEND_API_ENDPOINT' with the actual endpoint
     const fetchData = async () => {
       try {
-        const response = await fetch('/api/collections'); // Updated endpoint
+        const response = await fetch('/api/collections');
+        if (!response.ok) {
+          throw new Error('Failed to fetch collections');
+        }
         const data = await response.json();
-        setCollections(data); // Assuming data is an array of collections
+        setCollections(data);
+        setLoading(false);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        setError(error.message);
+        setLoading(false);
       }
     };
 
     fetchData();
   }, []);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>Error: {error}</div>;
+  }
 
   return (
     <div>
@@ -34,13 +47,12 @@ const CollectionPage = () => {
       </Link>
 
       <div>
-        {/* Conditional rendering based on the availability of collections */}
         {collections.length > 0 ? (
           <ul>
             {collections.map((collection, index) => (
               <li key={index}>
-                <Link to={`/collection/${collection.id}`}>{collection.name}</Link>
-                {/* Assuming each collection has a unique id */}
+                <h3>{collection.name}</h3>
+                <p>{collection.description}</p>
               </li>
             ))}
           </ul>

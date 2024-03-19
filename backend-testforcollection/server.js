@@ -3,7 +3,7 @@ const express = require('express');
 
 // Create Express application
 const app = express();
-const port = 3001; // Port for the server to listen on
+const port = 3000; // Port for the server to listen on
 
 // Sample collection data
 const sampleCollection = [
