@@ -6,18 +6,16 @@ const app = express();
 const port = 3000; // Port for the server to listen on
 
 // Sample collection data
-const sampleCollection = [
-  { id: 1, name: 'Collection 1', description: 'This is the first collection.' },
-  { id: 2, name: 'Collection 2', description: 'This is the second collection.' },
-  { id: 3, name: 'Collection 3', description: 'This is the third collection.' }
+const sampleCollections = [
+  { id: 1, name: 'Sample Collection 1', description: 'This is a sample collection 1.' },
+  { id: 2, name: 'Sample Collection 2', description: 'This is a sample collection 2.' },
+  { id: 3, name: 'Sample Collection 3', description: 'This is a sample collection 3.' }
 ];
 
-// Route to handle GET requests for the sample collection
+// Route to handle GET requests for the sample collections
 app.get('/api/collections', (req, res) => {
-  // Simulate delay for demonstration purposes (you may remove this in production)
-  setTimeout(() => {
-    res.json(sampleCollection);
-  }, 1000); // Delay for 1 second
+  // Send the sample collections data as JSON response
+  res.json(sampleCollections);
 });
 
 // Start the server
