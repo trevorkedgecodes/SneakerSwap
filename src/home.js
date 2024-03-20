@@ -1,98 +1,67 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom'; // Import Link and useNavigate
+import { useNavigate } from 'react-router-dom';
 import { Button } from 'react-bootstrap';
 
-const Home = (props) => {
-  const { loggedIn } = props;
-  const navigate = useNavigate(); // Use navigate hook
+const CollectionIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width="24"
+    height="24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="feather feather-archive"
+  >
+    <path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" />
+  </svg>
+);
 
-  // Button function
-  const onButtonClick = (path) => {
-    navigate(path);
+const Home = () => {
+  const navigate = useNavigate();
+
+  const onCollectionClick = () => {
+    navigate('/collectionpage');
   };
-
-  // Inline styles for buttons
-  const buttonStyle = {
-    fontSize: '1.5rem',  // Responsive font size
-    padding: '1rem 2rem',  // Responsive padding
-  };
-
-  // Media query for smaller screens
-  const mobileMediaQuery = '@media only screen and (max-width: 768px)';
 
   return (
     <div className="mainContainer">
-      <div className={'titleContainer'}>
+      <div className="titleContainer">
         <div>Welcome!</div>
       </div>
       <div>This is the landing page.</div>
 
-      <div className={'buttonContainer'}>
-        {/* Use Link instead of onClick */}
-        <Link to="/collectionpage">
-          <Button
-            className="inputButton"
-            variant="primary"
-            style={{
-              ...buttonStyle,
-              [mobileMediaQuery]: {
-                fontSize: '1rem',
-                padding: '0.5rem 1rem',
-              },
-            }}
-          >
-            Collection
-          </Button>
-        </Link>
-        {loggedIn ? (
-          <>
-            <Button
-              className="inputButton"
-              variant="primary"
-              style={{
-                ...buttonStyle,
-                [mobileMediaQuery]: {
-                  fontSize: '1rem',
-                  padding: '0.5rem 1rem',
-                },
-              }}
-              onClick={() => onButtonClick('/profile')}
-            >
-              Profile
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button
-              className="inputButton"
-              variant="primary"
-              style={{
-                ...buttonStyle,
-                [mobileMediaQuery]: {
-                  fontSize: '1rem',
-                  padding: '0.5rem 1rem',
-                },
-              }}
-              onClick={() => onButtonClick('/login')}
-            >
-              Log in
-            </Button>
-            <Button
-              className="inputButton"
-              variant="primary"
-              style={{
-                ...buttonStyle,
-                [mobileMediaQuery]: {
-                  fontSize: '1rem',
-                  padding: '0.5rem 1rem',
-                },
-              }}
-              onClick={() => onButtonClick('/signup')}
-            >
-              Sign Up
-            </Button>
-          </>
-        )}
+      <div className="buttonContainer">
+        <Button
+          className="inputButton"
+          variant="primary"
+          onClick={onCollectionClick}
+        >
+          <CollectionIcon /> {/* Collection icon */}
+        </Button>
+        <Button
+          className="inputButton"
+          variant="primary"
+          onClick={() => navigate('/profile')}
+        >
+          Profile
+        </Button>
+        <Button
+          className="inputButton"
+          variant="primary"
+          onClick={() => navigate('/login')}
+        >
+          Log in
+        </Button>
+        <Button
+          className="inputButton"
+          variant="primary"
+          onClick={() => navigate('/signup')}
+        >
+          Sign Up
+        </Button>
       </div>
     </div>
   );
