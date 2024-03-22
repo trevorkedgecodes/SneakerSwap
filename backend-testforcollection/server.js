@@ -1,9 +1,25 @@
-// Import necessary modules
 const express = require('express');
+const bodyParser = require('body-parser');
 
-// Create Express application
 const app = express();
-const port = 3000; // Port for the server to listen on
+const port = 3000;
+
+// Sample username and password (this is just for demonstration, not secure)
+const username = 'user';
+const password = 'password';
+
+// Middleware to parse JSON request bodies
+app.use(bodyParser.json());
+
+// Middleware for authentication
+function authenticate(req, res, next) {
+  const { username: reqUsername, password: reqPassword } = req.body;
+  if (reqUsername === username && reqPassword === password) {
+    next(); // Proceed to the next middleware
+  } else {
+    res.status(401).send('Unauthorized');
+  }
+}
 
 // Sample collection data
 const sampleCollections = [
@@ -13,7 +29,7 @@ const sampleCollections = [
 ];
 
 // Route to handle GET requests for the sample collections
-app.get('/api/collections', (req, res) => {
+app.get('/api/collections', authenticate, (req, res) => {
   // Send the sample collections data as JSON response
   res.json(sampleCollections);
 });
