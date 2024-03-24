@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'
-
+import Navigation from './navigation';
 
 const Home = (props) => {
   const { loggedIn, username } = props
@@ -15,20 +15,24 @@ const Home = (props) => {
   }
 
   // Button function
-  const onButtonClick = () => {
-    if (loggedIn){
-        // Redirect to Search & Collection
-        // Finish later
+  // const onButtonClick = (buttonType) => {
+  //   if (loggedIn){
+  //     if (buttonType === 'search') {
+  //       navigate('/search');
+  //     } else if (buttonType === 'collection') {
+  //       navigate('/collection');
+  //     } else if (buttonType === 'profile') {  
+  //       navigate('/profile', { state: { username: username } });
+  //     }else if (buttonType === 'home') {  
+  //       navigate('/home', { state: { username: username } });
+  //     }
+      
 
-        // Redirect to Profile page
-        //props.setUsername(username);    
-        navigate('/profile', { state: { username: username } });
 
-
-    } else {
-        navigate("/login")
-    }
-  }
+  //   } else {
+  //       navigate("/login")
+  //   }
+  // }
 
   return (
     <div className="mainContainer">
@@ -40,26 +44,7 @@ const Home = (props) => {
               </div>)}
   
   {loggedIn ? (
-    <div className={'navContainer'}>
-      <input
-        className={'inputButton'}
-        type="button"
-        // onClick={onButtonClick}
-        value="Search"
-      />
-      <input
-        className={'inputButton'}
-        type="button"
-        // onClick={onButtonClick}
-        value="Collection"
-      />
-      <input
-        className={'inputButton'}
-        type="button"
-        onClick={onButtonClick}
-        value="Profile"
-      />
-    </div>
+    <Navigation username={username} />
   ) : (
     <div  className={'navContainer'}>
       
