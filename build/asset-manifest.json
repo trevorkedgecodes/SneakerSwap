@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/static/css/main.bb1e9a27.css",
+    "main.js": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/static/js/main.17b23798.js",
+    "static/js/453.64671c80.chunk.js": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/static/js/453.64671c80.chunk.js",
+    "index.html": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/index.html",
+    "main.bb1e9a27.css.map": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/static/css/main.bb1e9a27.css.map",
+    "main.17b23798.js.map": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/static/js/main.17b23798.js.map",
+    "453.64671c80.chunk.js.map": "/CSE442-542/2024-Spring/cse-442o/s24semesterproject-codingmuppets/static/js/453.64671c80.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.bb1e9a27.css",
+    "static/js/main.17b23798.js"
+  ]
+}
