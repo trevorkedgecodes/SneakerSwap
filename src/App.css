@@ -93,6 +93,18 @@
   margin-right: 20px; 
 }
 
+.funContainer{
+  display: flex;
+  flex-direction: row;
+  align-items: center; 
+  justify-content: flex-end; 
+  position: absolute; 
+  top: 0; 
+  left: 0; 
+  margin-top: 20px; 
+  margin-left: 20px; 
+}
+
 .inputContainer {
   display: flex;
   flex-direction: column;
@@ -113,4 +125,14 @@
   border-radius: 8px;
   border: 1px solid grey;
   padding-left: 8px;
+}
+
+.dropdown {
+  height: 48px;
+  width: 400px;
+  font-size: large;
+  border-radius: 8px;
+  border: 1px solid grey;
+  padding-left: 8px;
+  vertical-align: middle;
 }
