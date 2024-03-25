@@ -10,16 +10,43 @@ class Collections
         }
         $db = new SQLConnection();
         $conn = $db->getConnection();
-        $stmt = $conn->prepare("SELECT data FROM collection WHERE username = ?");
-        var_dump($stmt);
+        $stmt = $conn->prepare("SELECT * FROM collection WHERE username = ?");
         if($stmt === false){
             self::createCollectionTable();
             return json_encode(["result"=>"Table not found"]);
         }
+        $stmt->bind_param("s",$username);
         $stmt->execute();
-        $stmt->bind_result($data);
-        echo("yuh");
-        return $data;
+        $stmt->store_result();
+        $stmt->bind_result($name,$data);
+        $stmt->fetch();
+//        echo("yuh");
+//        return $data;
+        echo($data);
+        return null;
+    }
+
+    public static function setCollectionByName(string $username){
+        if($username == "none"){
+            echo("what?");
+            return json_encode(["result"=>"fail"]);
+        }
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("INSERT INTO collection (username, data ) VALUES (?, ?)");
+        if($stmt === false){
+            self::createCollectionTable();
+            echo("what? 2");
+            return json_encode(["result"=>"Table not found"]);
+        }
+        $blob = json_encode(["test"=>"data"]);
+        $stmt->bind_param("ss",$username,$blob);
+        $stmt->execute();
+//        $stmt->bind_result($name,$data);
+//        echo("yuh");
+//        return $data;
+        echo(json_encode(["result"=>"set collection for {$username}"]));
+        return null;
     }
 
     public static function createCollectionTable(){
@@ -28,7 +55,7 @@ class Collections
         $stmt = $conn->prepare(
             "CREATE TABLE collection (
     username TEXT NOT NULL,
-    data BLOB NOT NULL
+    data TEXT NOT NULL
     )");
         $stmt->execute();
         $stmt->close();

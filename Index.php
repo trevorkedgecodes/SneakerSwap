@@ -2,8 +2,7 @@
 include "php\SQLConnection.php";
 include "php\Collections.php";
 
-class Index{
-
+abstract class Index{
 }
 
 function login($username, $password)
@@ -90,9 +89,14 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             $db->createAccount($post);
             break;
         case "getCollection":
-            $get = $_GET;
-            $username = $get["username"]??"none";
-            \php\Collections::getCollectionByName($username);
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            if($post != null){
+                $db = \php\Collections::setCollectionByName($post["username"]);
+            }else {
+                $get = $_GET;
+                $username = $get["username"] ?? "none";
+                \php\Collections::getCollectionByName($username);
+            }
     }
 }else{
     var_dump("{$dir} is not a valid path ");
