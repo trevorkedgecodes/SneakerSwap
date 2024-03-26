@@ -5,6 +5,7 @@ import Login from './login';
 import Profile from './profile';
 import Signup from './Signup';
 import './App.css';
+import Globalcollectionpage from './globalcollectionpage'
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/collectionpage" element={<CollectionPage />} /> {/* Adjust path */}
           <Route path="/login" element={<Login />} />
+          <Route path="/globalcollectionpage" element={<Globalcollectionpage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/signup" element={<Signup />} />
         </Routes>

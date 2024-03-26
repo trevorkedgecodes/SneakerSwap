@@ -1,37 +1,33 @@
+// Import necessary modules
 const express = require('express');
-const bodyParser = require('body-parser');
 
+// Create Express application
 const app = express();
-const port = 3000;
+const port = 3000; // Port for the server to listen on
 
-// Sample username and password (this is just for demonstration, not secure)
-const username = 'user';
-const password = 'password';
-
-// Middleware to parse JSON request bodies
-app.use(bodyParser.json());
-
-// Middleware for authentication
-function authenticate(req, res, next) {
-  const { username: reqUsername, password: reqPassword } = req.body;
-  if (reqUsername === username && reqPassword === password) {
-    next(); // Proceed to the next middleware
-  } else {
-    res.status(401).send('Unauthorized');
-  }
-}
-
-// Sample collection data
-const sampleCollections = [
-  { id: 1, name: 'Sample Collection 1', description: 'This is a sample collection 1.' },
-  { id: 2, name: 'Sample Collection 2', description: 'This is a sample collection 2.' },
-  { id: 3, name: 'Sample Collection 3', description: 'This is a sample collection 3.' }
+// Sample shoe data
+const sampleShoes = [
+  {
+    id: 1,
+    name: 'Sneaker 1',
+    description: 'Comfortable sneaker with cushioned sole',
+    material: 'Synthetic',
+    price: 50,
+  },
+  {
+    id: 2,
+    name: 'Boots 1',
+    description: 'Stylish leather boots for any occasion',
+    material: 'Leather',
+    price: 100,
+  },
+  // Add more shoe data as needed
 ];
 
-// Route to handle GET requests for the sample collections
-app.get('/api/collections', authenticate, (req, res) => {
-  // Send the sample collections data as JSON response
-  res.json(sampleCollections);
+// Route to handle GET requests for the sample shoes
+app.get('/api/shoes', (req, res) => {
+  // Send the sample shoes data as JSON response
+  res.json(sampleShoes);
 });
 
 // Start the server
