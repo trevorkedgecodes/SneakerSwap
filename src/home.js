@@ -165,7 +165,7 @@ const Home = (props) => {
               }}
               onClick={() => navigate('/globalcollectionpage')}
             >
-              Collection
+              Available Shoes
             </Button>
             
           </>
