@@ -34,9 +34,9 @@ const CollectionPage = () => {
         <button>Add Item</button>
       </Link>
 
-      <div className="collectionBoxes">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px', padding: '20px' }}>
         {collections.map((collection, index) => (
-          <div key={index} className="collectionBox">
+          <div key={index} style={{ border: '1px solid #ccc', padding: '20px', textAlign: 'center' }}>
             <h3>{collection.name}</h3>
             {collection.description && <p>{collection.description}</p>}
           </div>
