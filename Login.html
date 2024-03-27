@@ -1,5 +1,9 @@
 <?php
-if((!isset($_SERVER['HTTPS'])))
+if (!isset($_SERVER['HTTPS'])) {
+    // Redirect to HTTPS if not already
+    header("Location: https://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+    exit();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -7,6 +11,23 @@ if((!isset($_SERVER['HTTPS'])))
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>codingmuppets</title>
+  <style>
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); /* Create 4 columns */
+      gap: 1cqw; /* Add some gap between elements */
+      font-size: 1.5cqw;
+    }
+
+    .grid-item {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+      width: 15cqw;
+      height: 10cqw;
+      overflow: hidden;
+    }
+  </style>
 </head>
 <body>
 <noscript>You need to enable JavaScript to run this app.</noscript>
@@ -22,7 +43,7 @@ if((!isset($_SERVER['HTTPS'])))
               required="required"
       />
     </label>
-    <br />
+    <br/>
     <label>
       Password:
       <input
@@ -32,35 +53,99 @@ if((!isset($_SERVER['HTTPS'])))
               required="required"
       />
     </label>
-    <br />
+    <br/>
     <button type="submit">Enter</button> <!-- Changed button type to submit -->
-    <br />
-    <button type="button" onclick="createAccount()">Create New Account</button> <!-- Added onclick event to call createAccount function -->
   </form>
 </div>
+<div>
+  <h1>Upload Image</h1>
+  <form id="imageForm" enctype="multipart/form-data">
+    <label>
+      Upload PNG Image:
+      <input
+              type="file"
+              id="image"
+              name="image"
+              accept="image/png"
+      />
+    </label>
+    <br/>
+    <button type="button" onclick="uploadImage()">Upload</button> <!-- Changed button type to button -->
+  </form>
+</div>
+<div>
+  <h1>Search Collection</h1>
+  <form id="searchForm">
+    <label>
+      Search Term:
+      <input
+              type="text"
+              id="search"
+              name="search"
+              required="required"
+      />
+    </label>
+    <br/>
+    <button type="submit">Search</button>
+  </form>
+</div>
+<div class="grid-container" id="gridContainer" style="width: 100px"></div>
+
 <script>
-  // Function to send login data to API
-  document.getElementById('loginForm').addEventListener('submit', function(event) {
+  // Function to send search term to API and display results
+  document.getElementById('searchForm').addEventListener('submit', function (event) {
     event.preventDefault(); // Prevent form submission
 
-    // Get username and password from form
-    const name = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
+    // Get search term from form
+    const search = document.getElementById('search').value;
 
-    // Send POST request to login API
-    fetch("../s24semesterproject-codingmuppets/api/login", {
+    // Send POST request to search API
+    fetch("../s24semesterproject-codingmuppets/api/searchCollection", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, password })
-    }).then((response)=>{return response.json()}).then((data)=>{console.log(data.result)})
+      body: JSON.stringify({search})
+    })
+            .then(response => response.json())
+            .then(data => {
+              // Clear previous search results
+              document.getElementById('gridContainer').innerHTML = '';
+
+              // Display search results in grid
+              const gridContainer = document.getElementById('gridContainer');
+              data.forEach(element => {
+                const gridItem = document.createElement('div');
+                gridItem.classList.add('grid-item');
+                gridItem.innerHTML = "<div><b>Username: </b>"+element["username"]+"</div><div><b>Data: </b>"+element["data"]+"</div>"
+                // gridItem.textContent = "Username: "+element["username"]+"\nData: "+element["data"];
+                gridContainer.appendChild(gridItem);
+              });
+            })
+            .catch(error => console.error('Error:', error));
   });
 
-  // Function to handle create account button Sclick
+  // Function to send image data to API
+  function uploadImage() {
+    // Get image file from form
+    const image = document.getElementById('image').files[0]; // Get the first file selected
+
+    // Create FormData object to send multipart/form-data
+    const formData = new FormData();
+    formData.append('image', image);
+
+    // Send POST request to image upload API
+    fetch("../s24semesterproject-codingmuppets/api/upload_image", {
+      method: 'POST',
+      body: formData
+    }).then(response => response.json())
+            .then(data => console.log(data.result))
+            .catch(error => console.error('Error:', error));
+  }
+
+  // Function to handle create account button click
   function createAccount() {
     // Redirect or perform other actions for creating a new account
-
     alert('Redirecting to create account page'); // Example alert
   }
 </script>

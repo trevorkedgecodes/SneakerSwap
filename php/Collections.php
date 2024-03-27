@@ -62,12 +62,11 @@ class Collections
         while ($row = $result->fetch_assoc()) {
             // Append the row to the collections array
             $data = json_decode(strtolower($row["data"]),null,512,JSON_OBJECT_AS_ARRAY);
-            if(!$data){
-                break;
-            }
-            $data = array_values($data);
-            if(strpos(($row["username"]??""),$searchData)!==false or in_array($searchData,$data)) {
-                $collections[] = $row;
+            if($data) {
+                $data = array_values($data);
+                if (strpos(($row["username"] ?? ""), $searchData) !== false or in_array($searchData, $data)) {
+                    $collections[] = $row;
+                }
             }
         }
         if($collections !== []) {
