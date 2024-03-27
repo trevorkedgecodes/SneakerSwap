@@ -38,6 +38,7 @@ const CollectionPage = () => {
         {collections.map((collection, index) => (
           <div key={index} style={{ border: '1px solid #ccc', padding: '20px', textAlign: 'center' }}>
             <h3>{collection.name}</h3>
+            <img src={collection.imageUrl} alt={collection.name} style={{ maxWidth: '100%', maxHeight: '150px', margin: '10px auto' }} />
             {collection.description && <p>{collection.description}</p>}
           </div>
         ))}
