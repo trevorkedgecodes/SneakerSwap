@@ -69,7 +69,6 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
     switch ($dir[0]){
         case "login":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            // moved code for this into its own function to prevent clutter in important areas
             $db = new \php\SQLConnection();
             $db->checkLogin($post);
             break;
@@ -90,9 +89,14 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             break;
         case "getCollection":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            if($post != null){
-                $db = \php\Collections::setCollectionByName($post["username"]);
-            }else {
+            if($_SERVER['REQUEST_METHOD'] === 'POST'){
+                $username = $post["username"] ?? null;
+                if($username === null){
+                    echo(json_encode(["result"=>"no username sent with request"]));
+                    break;
+                }
+                $db = \php\Collections::setCollectionByName($post["username"]??"NULL");
+            }elseif ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $get = $_GET;
                 $username = $get["username"] ?? "none";
                 \php\Collections::getCollectionByName($username);
@@ -108,8 +112,10 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             }
             break;
         case "getGlobalCollection":
+            // add a function that just returns the entire database collection
             break;
         case "addCollection":
+            // add a function that adds a collection to the database for a user
             break;
         case "upload_image": /**Basic Image Uploading (just sends the image back as a response)*/
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);

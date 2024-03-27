@@ -50,6 +50,7 @@ class Collections
     }
 
     public static function getAllCollectionsSearched(String $searchData){
+        $searchData = strtolower($searchData);
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("SELECT * FROM collection");
@@ -60,7 +61,7 @@ class Collections
         // Fetch each row from the result set
         while ($row = $result->fetch_assoc()) {
             // Append the row to the collections array
-            $data = json_decode($row["data"],null,512,JSON_OBJECT_AS_ARRAY);
+            $data = json_decode(strtolower($row["data"]),null,512,JSON_OBJECT_AS_ARRAY);
             if(!$data){
                 break;
             }
@@ -69,7 +70,12 @@ class Collections
                 $collections[] = $row;
             }
         }
-        var_dump($collections);
+        if($collections !== []) {
+            echo(json_encode($collections));
+        }else{
+            echo(json_encode(["result"=>"No result found!"]));
+        }
+        return null;
     }
 
     public static function createCollectionTable(){
