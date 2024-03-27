@@ -27,6 +27,7 @@ function GlobalCollectionPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap' }}>
         {shoes.map(shoe => (
           <div key={shoe.id} style={{ width: '300px', margin: '10px', border: '1px solid #ccc', padding: '10px' }}>
+            <img src={shoe.imageUrl} alt={shoe.name} style={{ width: '100%', marginBottom: '10px' }} />
             <h2>{shoe.name}</h2>
             <p>Description: {shoe.description}</p>
             <p>Material: {shoe.material}</p>
