@@ -97,8 +97,31 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 $username = $get["username"] ?? "none";
                 \php\Collections::getCollectionByName($username);
             }
+            break;
+        case "searchCollection":
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            if($post["search"]??""!=="") {
+                \php\Collections::getAllCollectionsSearched($post["search"]);
+            }else{
+                /**TODO change this to be getGlobalCollection() */
+                echo(json_encode(["result"=>"A search parameter must be entered"]));
+            }
+            break;
+        case "getGlobalCollection":
+            break;
+        case "addCollection":
+            break;
+        case "upload_image": /**Basic Image Uploading (just sends the image back as a response)*/
+            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+            $img = $_FILES["image"];
+            header("Content-Type: image/png");
+            $data = readfile($img["tmp_name"]);
+            header("Location: display_image.php?image=" . urlencode($data));
+            exit();
+        default:
+            var_dump("{$dir} is not a valid api path!");
     }
 }else{
-    var_dump("{$dir} is not a valid path ");
+    var_dump("{$dir} is not a valid api path!");
 }
 ?>

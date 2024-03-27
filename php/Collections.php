@@ -49,6 +49,29 @@ class Collections
         return null;
     }
 
+    public static function getAllCollectionsSearched(String $searchData){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("SELECT * FROM collection");
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $collections = array();
+
+        // Fetch each row from the result set
+        while ($row = $result->fetch_assoc()) {
+            // Append the row to the collections array
+            $data = json_decode($row["data"],null,512,JSON_OBJECT_AS_ARRAY);
+            if(!$data){
+                break;
+            }
+            $data = array_values($data);
+            if(strpos(($row["username"]??""),$searchData)!==false or in_array($searchData,$data)) {
+                $collections[] = $row;
+            }
+        }
+        var_dump($collections);
+    }
+
     public static function createCollectionTable(){
         $db = new SQLConnection();
         $conn = $db->getConnection();
