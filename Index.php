@@ -93,6 +93,12 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             $get = $_GET;
             $username = $get["username"]??"none";
             \php\Collections::getCollectionByName($username);
+            break;
+        case "addItem":
+            $post = json_decode(file_get_contents('php://input'), true); // Assuming JSON payload
+            require_once "php/AddItem.php"; // Make sure the path is correct
+            \php\AddItem::handlePostRequest($post);
+            break;
     }
 }else{
     var_dump("{$dir} is not a valid path ");
