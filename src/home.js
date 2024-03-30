@@ -1,95 +1,178 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom'
-
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from 'react-bootstrap';
 
 const Home = (props) => {
-  const { loggedIn, username } = props
-  const navigate = useNavigate()
-
-  const loginClick = () => {
-    navigate('/login')
-  }
-
-  const signupClick = () => {
-    navigate('/signup')
-  }
+  const { loggedIn } = props;
+  const navigate = useNavigate();
 
   // Button function
   const onButtonClick = () => {
-    if (loggedIn){
-        // Redirect to Search & Collection
-        // Finish later
+    if (loggedIn) {
+      // Redirect to Search & Collection
+      // Finish later
 
-        // Redirect to Profile page
-        //props.setUsername(username);    
-        navigate('/profile', { state: { username: username } });
-
-
+      // Redirect to Profile page
+      navigate('/globalcollectionpage');
+      navigate('/collectionpage')
+      navigate('/profile');
+      navigate('/collectionpage');
+    } else if (!loggedIn) {
+      // Updated else block with else if condition
+      navigate('/collectionpage');
+      navigate('/globalcollectionpage');
+      navigate('/login');
+      navigate('/collectionpage');
     } else {
-        navigate("/login")
+      // Updated else block to navigate to /profile after /signup
+      navigate('/signup');
+      navigate('/globalcollectionpage');
+      navigate('/profile');
+      navigate('/collectionpage');
     }
-  }
+  };
+
+  // Inline styles for buttons
+  const buttonStyle = {
+    fontSize: '1.5rem',  // Responsive font size
+    padding: '1rem 2rem',  // Responsive padding
+  };
+
+  // Media query for smaller screens
+  const mobileMediaQuery = '@media only screen and (max-width: 768px)';
 
   return (
     <div className="mainContainer">
-        {loggedIn ? (< div className='titleContainer'>Welcome!  {username}</div>
-           ): (<div>
-            <div className='titleContainer'>Welcome! </div>
-              <div>This is the landing page.
-                <br />Please log in to use our website!</div>
-              </div>)}
-  
-  {loggedIn ? (
-    <div className={'navContainer'}>
-      <input
-        className={'inputButton'}
-        type="button"
-        // onClick={onButtonClick}
-        value="Search"
-      />
-      <input
-        className={'inputButton'}
-        type="button"
-        // onClick={onButtonClick}
-        value="Collection"
-      />
-      <input
-        className={'inputButton'}
-        type="button"
-        onClick={onButtonClick}
-        value="Profile"
-      />
-    </div>
-  ) : (
-    <div  className={'navContainer'}>
-      
-      <input
-        className={'inputButton'}
-        type="button"
-        onClick={loginClick}
-       value="Log in"
-      />
-      <input
-        className={'inputButton'}
-        type="ClickButton"
-        onClick={signupClick}
-        value="Sign up"
-       />
-    
-    </div>
-  )}
-      
-      {/* <div className={'buttonContainer'}>
-        <input
-          className={'inputButton'}
-          type="button"
-          onClick={onButtonClick}
-          value={loggedIn ? 'Click to Search' : 'Log in'}
-        />
-        {loggedIn ? <div>Your username is {username}</div> : <div />}
-      </div> */}
-    </div>
-  )
-}
+      <div className={'titleContainer'}>
+        <div>Welcome!</div>
+      </div>
+      <div>This is the landing page.</div>
 
-export default Home
+      <div className={'buttonContainer'}>
+        {loggedIn ? (
+          <>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={onButtonClick}
+            >
+              Search
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={onButtonClick}
+            >
+              Collection
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={onButtonClick}
+            >
+              Available shoes
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={onButtonClick}
+            >
+              Profile
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={() => navigate('/login')}
+            >
+              Log in
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={() => navigate('/signup')}
+            >
+              Sign Up
+            </Button>
+            
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={() => navigate('/collectionpage')}
+            >
+              Collection
+            </Button>
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={() => navigate('/globalcollectionpage')}
+            >
+              Available Shoes
+            </Button>
+            
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Home;
