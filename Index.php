@@ -88,6 +88,9 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             $db->createAccount($post);
             break;
         case "getCollection":
+            $get = $_GET;
+            $username = $get["username"]??"none";
+            \php\Collections::getCollectionByName($username);
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
             if($_SERVER['REQUEST_METHOD'] === 'POST'){
                 $username = $post["username"] ?? null;
@@ -124,6 +127,11 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             $data = readfile($img["tmp_name"]);
             header("Location: display_image.php?image=" . urlencode($data));
             exit();
+        case "addItem":
+            $post = json_decode(file_get_contents('php://input'), true); // Assuming JSON payload
+            require_once "php/AddItem.php"; // Make sure the path is correct
+            \php\AddItem::handlePostRequest($post);
+            break;
         default:
             var_dump("{$dir} is not a valid api path!");
     }
