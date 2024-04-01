@@ -1,8 +1,6 @@
 <?php
 include "php\SQLConnection.php";
 include "php\Collections.php";
-include "php\GlobalCollection.php";
-include "php\AddItem.php";
 
 abstract class Index{
 }
@@ -117,7 +115,7 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             }
             break;
         case "getGlobalCollection":
-            \php\GlobalCollection::fetchAllItems();
+            // add a function that just returns the entire database collection
             break;
         case "addCollection":
             // add a function that adds a collection to the database for a user
