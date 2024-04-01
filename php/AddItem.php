@@ -55,3 +55,4 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
 } else {
     echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
 }
+?>
