@@ -7,7 +7,7 @@ const CollectionPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('/api/collections');
+        const response = await fetch('/api/getCollections');
         if (!response.ok) {
           throw new Error('Failed to fetch collections');
         }

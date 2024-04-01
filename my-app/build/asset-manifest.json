@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/s24semesterproject-codingmuppets/my-app/static/css/main.3572f698.css",
-    "main.js": "/s24semesterproject-codingmuppets/my-app/static/js/main.c9bf5c46.js",
-    "static/js/453.ed3810f9.chunk.js": "/s24semesterproject-codingmuppets/my-app/static/js/453.ed3810f9.chunk.js",
-    "index.html": "/s24semesterproject-codingmuppets/my-app/index.html",
-    "main.3572f698.css.map": "/s24semesterproject-codingmuppets/my-app/static/css/main.3572f698.css.map",
-    "main.c9bf5c46.js.map": "/s24semesterproject-codingmuppets/my-app/static/js/main.c9bf5c46.js.map",
-    "453.ed3810f9.chunk.js.map": "/s24semesterproject-codingmuppets/my-app/static/js/453.ed3810f9.chunk.js.map"
+    "main.css": "/static/css/main.3572f698.css",
+    "main.js": "/static/js/main.4ce4f164.js",
+    "static/js/453.ed3810f9.chunk.js": "/static/js/453.ed3810f9.chunk.js",
+    "index.html": "/index.html",
+    "main.3572f698.css.map": "/static/css/main.3572f698.css.map",
+    "main.4ce4f164.js.map": "/static/js/main.4ce4f164.js.map",
+    "453.ed3810f9.chunk.js.map": "/static/js/453.ed3810f9.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.3572f698.css",
-    "static/js/main.c9bf5c46.js"
+    "static/js/main.4ce4f164.js"
   ]
 }

@@ -19,7 +19,7 @@ function GlobalCollectionPage() {
     };
 
     fetchShoesData();
-  }, []);
+  }, []); // Empty dependency array ensures the effect runs only once on component mount
 
   return (
     <div>
