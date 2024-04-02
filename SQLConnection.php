@@ -1,9 +1,8 @@
 <?php
 
-namespace php;
 
-use mysqli;
-use mysqli_sql_exception;
+//use mysqli;
+//use mysqli_sql_exception;
 
 class SQLConnection
 {

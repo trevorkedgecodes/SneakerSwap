@@ -1,15 +1,17 @@
 <?php
-include "php\SQLConnection.php";
-include "php\Collections.php";
-include "php\GlobalCollection.php";
-include "php\AddItem.php";
+//use SQLConnection;
+//use Collections;
+//include "\SQLConnection.php";
+//include "\Collections.php";
+require_once(getcwd()."/Collections.php");
+require_once(getcwd()."/SQLConnection.php");
 
 abstract class Index{
 }
 
 function login($username, $password)
 {
-    $db = new \php\SQLConnection();
+    $db = new SQLConnection();
     $conn = $db->getConnection();
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
@@ -40,7 +42,7 @@ function login($username, $password)
 }
 
 function checkAccountName($username){
-    $db = new \php\SQLConnection();
+    $db = new SQLConnection();
     $conn = $db->getConnection();
     $stmt = $conn->prepare("SELECT username FROM users WHERE username = ?");
     if($stmt==false){
@@ -71,53 +73,52 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
     switch ($dir[0]){
         case "login":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new \php\SQLConnection();
+            $db = new SQLConnection();
             $db->checkLogin($post);
             break;
         case "getAccountInfo":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new \php\SQLConnection();
+            $db = new SQLConnection();
             $db->getAccountInfo($post);
             break;
         case "setAccountInfo":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new \php\SQLConnection();
+            $db = new SQLConnection();
             $db->setAccountInfo($post);
             break;
         case "signup":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new \php\SQLConnection();
+            $db = new SQLConnection();
             $db->createAccount($post);
             break;
         case "getCollection":
-            $get = $_GET;
-            $username = $get["username"]??"none";
-            \php\Collections::getCollectionByName($username);
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            if($_SERVER['REQUEST_METHOD'] === 'POST'){
+            if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 $username = $post["username"] ?? null;
                 if($username === null){
                     echo(json_encode(["result"=>"no username sent with request"]));
                     break;
                 }
-                $db = \php\Collections::setCollectionByName($post["username"]??"NULL");
+                $db = Collections::setCollectionByName($post["username"]??"NULL");
             }elseif ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $get = $_GET;
                 $username = $get["username"] ?? "none";
-                \php\Collections::getCollectionByName($username);
+                Collections::getCollectionByName($username);
             }
             break;
         case "searchCollection":
-            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            if($post["search"]??""!=="") {
-                \php\Collections::getAllCollectionsSearched($post["search"]);
-            }else{
-                /**TODO change this to be getGlobalCollection() */
-                echo(json_encode(["result"=>"A search parameter must be entered"]));
+//            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+//            if($post["search"]??null !== null) {
+            if($_SERVER['REQUEST_METHOD'] === "GET") {
+                Collections::getAllCollectionsSearched($_GET["search"]);
             }
+//            }else{
+//                /**TODO change this to be getGlobalCollection() */
+//                echo(json_encode(["result"=>"A search parameter must be entered"]));
+//            }
             break;
         case "getGlobalCollection":
-            \php\GlobalCollection::fetchAllItems();
+            // add a function that just returns the entire database collection
             break;
         case "addCollection":
             // add a function that adds a collection to the database for a user
@@ -129,15 +130,12 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             $data = readfile($img["tmp_name"]);
             header("Location: display_image.php?image=" . urlencode($data));
             exit();
-        case "addItem":
-            $post = json_decode(file_get_contents('php://input'), true); // Assuming JSON payload
-            require_once "php/AddItem.php"; // Make sure the path is correct
-            \php\AddItem::handlePostRequest($post);
-            break;
         default:
-            var_dump("{$dir} is not a valid api path!");
+            var_dump($dir);
+            print("Not a valid API path!");
     }
 }else{
-    var_dump("{$dir} is not a valid api path!");
+    var_dump($dir);
+    print("Not a valid API path!");
 }
 ?>

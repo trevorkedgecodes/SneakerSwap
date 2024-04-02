@@ -1,19 +1,17 @@
 <?php
-namespace php;
-
-
+require_once(getcwd()."/SQLConnection.php");
 class Collections
 {
     public static function getCollectionByName(string $username){
         if($username == "none"){
-            return json_encode(["result"=>"fail"]);
+            echo(json_encode(["result"=>"fail"]));
         }
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("SELECT * FROM collection WHERE username = ?");
         if($stmt === false){
             self::createCollectionTable();
-            return json_encode(["result"=>"Table not found"]);
+            echo(json_encode(["result"=>"Table not found"]));
         }
         $stmt->bind_param("s",$username);
         $stmt->execute();
@@ -28,18 +26,18 @@ class Collections
 
     public static function setCollectionByName(string $username){
         if($username == "none"){
-            echo("what?");
-            return json_encode(["result"=>"fail"]);
+            echo(json_encode(["result"=>"fail"]));
+            return null;
         }
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("INSERT INTO collection (username, data ) VALUES (?, ?)");
         if($stmt === false){
             self::createCollectionTable();
-            echo("what? 2");
-            return json_encode(["result"=>"Table not found"]);
+            echo(json_encode(["result"=>"Table not found"]));
+            return null;
         }
-        $blob = json_encode(["test"=>"data"]);
+        $blob = json_encode(["test"=>"TESTING DATA"]);
         $stmt->bind_param("ss",$username,$blob);
         $stmt->execute();
 //        $stmt->bind_result($name,$data);
@@ -66,7 +64,12 @@ class Collections
                 break;
             }
             $data = array_values($data);
-            if(strpos(($row["username"]??""),$searchData)!==false or in_array($searchData,$data)) {
+            $search = $row["username"]??"";
+            if($searchData !== "") {
+                if (strpos(($search), $searchData) !== false or in_array($searchData, $data)) {
+                    $collections[] = $row;
+                }
+            }elseif ($searchData === ""){
                 $collections[] = $row;
             }
         }
