@@ -7,7 +7,7 @@ function GlobalCollectionPage() {
     // Fetch shoe data from backend API
     const fetchShoesData = async () => {
       try {
-        const response = await fetch('/api/shoes');
+        const response = await fetch('api/searchCollection?search={value}');
         if (!response.ok) {
           throw new Error('Failed to fetch shoe data');
         }
