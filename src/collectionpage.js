@@ -34,11 +34,10 @@ const CollectionPage = () => {
         <button>Add Item</button>
       </Link>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px', padding: '20px' }}>
+      <div className="collectionBoxes">
         {collections.map((collection, index) => (
-          <div key={index} style={{ border: '1px solid #ccc', padding: '20px', textAlign: 'center' }}>
+          <div key={index} className="collectionBox">
             <h3>{collection.name}</h3>
-            <img src={collection.imageUrl} alt={collection.name} style={{ maxWidth: '100%', maxHeight: '150px', margin: '10px auto' }} />
             {collection.description && <p>{collection.description}</p>}
           </div>
         ))}
