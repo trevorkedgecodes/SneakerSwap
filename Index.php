@@ -118,7 +118,7 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
 //            }
             break;
         case "getGlobalCollection":
-            // add a function that just returns the entire database collection
+            \php\GlobalCollection::fetchAllItems();
             break;
         case "addCollection":
             // add a function that adds a collection to the database for a user
