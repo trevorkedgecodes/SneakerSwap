@@ -5,7 +5,8 @@
 //include "\Collections.php";
 require_once(getcwd()."/Collections.php");
 require_once(getcwd()."/SQLConnection.php");
-
+require_once(getcwd()."/php/AddItem.php");
+require_once(getcwd()."/php/GlobalCollection.php");
 abstract class Index{
 }
 
