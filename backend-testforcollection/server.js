@@ -1,71 +1,61 @@
 const express = require('express');
-const path = require('path');
-const fs = require('fs');
-
 const app = express();
-const port = 3000;
+const PORT = process.env.PORT || 3000;
 
-// Directory to store uploaded images
-const uploadDirectory = path.join(__dirname, 'uploads');
+// Mock database with user information including type of shoe
+const users = [
+  { id: 1, name: 'John Doe', shoeType: 'Running Shoes' },
+  { id: 2, name: 'Jane Smith', shoeType: 'Sneakers' },
+  { id: 3, name: 'Alice Johnson', shoeType: 'Boots' },
+  { id: 4, name: 'Bob Brown', shoeType: 'Sandals' }
+];
 
-// Ensure the upload directory exists
-if (!fs.existsSync(uploadDirectory)) {
-  fs.mkdirSync(uploadDirectory);
-}
+// Mock shoe collections for users
+const userCollections = {
+  1: ['Running Shoes', 'Casual Shoes'],
+  2: ['Sneakers', 'Running Shoes'],
+  3: ['Boots', 'Hiking Shoes'],
+  4: ['Sandals', 'Flip Flops']
+};
 
-// Middleware to parse JSON bodies
-app.use(express.json());
-
-// Route to handle GET requests for shoe data
-app.get('/api/shoes', (req, res) => {
-  // Sample shoe data with image file names
-  const sampleShoes = [
-    {
-      id: 1,
-      name: 'Sneaker 1',
-      description: 'Comfortable sneaker with cushioned sole',
-      material: 'Synthetic',
-      price: 50,
-      imageUrl: 'https://www.adidas.com/us/runfalcon-3-running-shoes/HP7557.html', // File name of the image for Sneaker 1
-    },
-    {
-      id: 2,
-      name: 'Boots 1',
-      description: 'Stylish leather boots for any occasion',
-      material: 'Leather',
-      price: 100,
-      imageUrl: 'https://www.justinboots.com/en/conductor-8-inch-lace-up-work-boot-14454.html?dwvar_14454_color=Hazel%20Brown', // File name of the image for Boots 1
-    },
-    // Add more shoe data with image file names as needed
-  ];
-
-  res.json(sampleShoes);
-});
-
-// Route to serve images
-app.use('/images', express.static(uploadDirectory));
-
-// Route to handle file uploads
-app.post('/api/upload', (req, res) => {
-  const file = req.body.file; // Assuming the file is sent in the request body as 'file'
-  if (!file) {
-    return res.status(400).send('No file uploaded');
+// Search endpoint
+app.get('/search', (req, res) => {
+  const { q } = req.query;
+  if (!q) {
+    return res.status(400).json({ error: 'Query parameter "q" is required' });
   }
 
-  // Decode the base64 data and save it to a file
-  const base64Data = file.replace(/^data:image\/\w+;base64,/, '');
-  const fileName = 'image_' + Date.now() + '.jpg'; // Generate a unique file name
-  const filePath = path.join(uploadDirectory, fileName);
-
-  fs.writeFile(filePath, base64Data, { encoding: 'base64' }, (err) => {
-    if (err) {
-      console.error('Error saving file:', err);
-      return res.status(500).send('Error saving file');
-    }
-    res.send('File uploaded successfully');
-  });
+  // Filter users by name or shoe type that contain the search query
+  const searchResults = users.filter(user =>
+    user.name.toLowerCase().includes(q.toLowerCase()) ||
+    user.shoeType.toLowerCase().includes(q.toLowerCase())
+  );
+  res.json(searchResults);
 });
 
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
+// Follow endpoint
+app.get('/follow', (req, res) => {
+  const userId = req.query.userId;
+  if (!userId) {
+    return res.status(400).json({ error: 'User ID is required' });
+  }
+
+  // Find the user with the specified ID
+  const user = users.find(user => user.id === parseInt(userId));
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  // Get the followed person's shoe collection
+  const followedUserCollection = userCollections[user.id];
+
+  // Log the action
+  console.log(`User ${user.name} with ID ${user.id} followed`);
+
+  // Send a success response with followed person's shoe collection
+  res.status(200).json({ message: `You followed ${user.name}`, shoeCollection: followedUserCollection });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
 });

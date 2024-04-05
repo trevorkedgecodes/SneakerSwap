@@ -167,7 +167,20 @@ const Home = (props) => {
             >
               Available Shoes
             </Button>
-            
+            <Button
+              className="inputButton"
+              variant="primary"
+              style={{
+                ...buttonStyle,
+                [mobileMediaQuery]: {
+                  fontSize: '1rem',
+                  padding: '0.5rem 1rem',
+                },
+              }}
+              onClick={() => navigate('/followpage')}
+            >
+              Followpage
+            </Button>
           </>
         )}
       </div>

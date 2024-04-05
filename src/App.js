@@ -6,6 +6,7 @@ import Profile from './profile';
 import Signup from './Signup';
 import './App.css';
 import Globalcollectionpage from './globalcollectionpage'
+import Followpage from './followpage'
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/globalcollectionpage" element={<Globalcollectionpage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/followpage" element={<Followpage />} />
         </Routes>
       </Router>
     </div>
