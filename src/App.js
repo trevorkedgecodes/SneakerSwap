@@ -7,7 +7,7 @@ import Signup from './Signup';
 import './App.css';
 import Globalcollectionpage from './globalcollectionpage'
 import Followpage from './followpage'
-
+import FollowedCollectionsPage from './FollowedCollectionafterfollowing';
 function App() {
   return (
     <div className="App">
@@ -20,6 +20,7 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/followpage" element={<Followpage />} />
+          <Route path="/FollowedCollectionafterfollowing" element={<FollowedCollectionsPage />} />
         </Routes>
       </Router>
     </div>

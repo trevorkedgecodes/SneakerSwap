@@ -56,6 +56,26 @@ app.get('/follow', (req, res) => {
   res.status(200).json({ message: `You followed ${user.name}`, shoeCollection: followedUserCollection });
 });
 
+// Endpoint to fetch followed collections
+app.get('/followed-collections', (req, res) => {
+  const followedUserId = req.query.followedUserId;
+  if (!followedUserId) {
+    return res.status(400).json({ error: 'Followed User ID is required' });
+  }
+
+  // Find the followed user
+  const followedUser = users.find(user => user.id === parseInt(followedUserId));
+  if (!followedUser) {
+    return res.status(404).json({ error: 'Followed User not found' });
+  }
+
+  // Get the followed user's shoe collection
+  const followedUserCollection = userCollections[followedUser.id];
+
+  // Send the followed user's shoe collection
+  res.status(200).json(followedUserCollection);
+});
+
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
