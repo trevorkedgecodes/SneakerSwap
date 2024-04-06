@@ -24,7 +24,7 @@ if (!isset($_SERVER['HTTPS'])) {
       /*padding: 10px;*/
       text-align: left;
       width: 23cqw;
-      height: 15cqw;
+      height: 25cqw;
       overflow: hidden;
     }
 
@@ -101,7 +101,7 @@ if (!isset($_SERVER['HTTPS'])) {
                     gridItemText += "<div><img src='" + dataJSON["image"] + "' alt='User Image'/></div>";
                   }
                   if ("shoe-size" in dataJSON) {
-                    gridItemText += "<div>Size: "+dataJSON["shoe-size"]+"</div>>"
+                    gridItemText += "<div>Size: "+dataJSON["shoe-size"]+"</div>"
                   }
                   if ("shoe-quality" in dataJSON) {
                     gridItemText += "<div>Quality: "+dataJSON["shoe-quality"]+"</div>"
