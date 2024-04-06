@@ -3,16 +3,18 @@
 //use Collections;
 //include "\SQLConnection.php";
 //include "\Collections.php";
-require_once(getcwd()."/Collections.php");
-require_once(getcwd()."/SQLConnection.php");
+
+require_once(getcwd()."/php/Collections.php");
+require_once(getcwd()."/php/SQLConnection.php");
 require_once(getcwd()."/php/AddItem.php");
 require_once(getcwd()."/php/GlobalCollection.php");
+require_once(getcwd()."/php/Friends.php");
 abstract class Index{
 }
 
 function login($username, $password)
 {
-    $db = new SQLConnection();
+    $db = new \php\SQLConnection();
     $conn = $db->getConnection();
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
@@ -43,7 +45,7 @@ function login($username, $password)
 }
 
 function checkAccountName($username){
-    $db = new SQLConnection();
+    $db = new \php\SQLConnection();
     $conn = $db->getConnection();
     $stmt = $conn->prepare("SELECT username FROM users WHERE username = ?");
     if($stmt==false){
@@ -74,22 +76,22 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
     switch ($dir[0]){
         case "login":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new SQLConnection();
+            $db = new \php\SQLConnection();
             $db->checkLogin($post);
             break;
         case "getAccountInfo":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new SQLConnection();
+            $db = new \php\SQLConnection();
             $db->getAccountInfo($post);
             break;
         case "setAccountInfo":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new SQLConnection();
+            $db = new \php\SQLConnection();
             $db->setAccountInfo($post);
             break;
         case "signup":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            $db = new SQLConnection();
+            $db = new \php\SQLConnection();
             $db->createAccount($post);
             break;
         case "getCollection":
@@ -100,18 +102,25 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                     echo(json_encode(["result"=>"no username sent with request"]));
                     break;
                 }
-                $db = Collections::setCollectionByName($post["username"]??"NULL");
+                $db = \php\Collections::setCollectionByName($post["username"]??"NULL");
             }elseif ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $get = $_GET;
                 $username = $get["username"] ?? "none";
-                Collections::getCollectionByName($username);
+                \php\Collections::getCollectionByName($username);
             }
             break;
         case "searchCollection":
 //            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
 //            if($post["search"]??null !== null) {
             if($_SERVER['REQUEST_METHOD'] === "GET") {
-                Collections::getAllCollectionsSearched($_GET["search"]);
+                $friendsOnly = $_GET["friends"] ?? "false";
+                $friends = [];
+                $username = $_GET["username"] ?? null;
+                if($friendsOnly === "true"){
+                    $friends = \php\Friends::getFriendsList($username,false);
+                }
+
+                \php\Collections::getAllCollectionsSearched($_GET["search"],$username,$friends);
             }
 //            }else{
 //                /**TODO change this to be getGlobalCollection() */
@@ -130,7 +139,38 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             header("Content-Type: image/png");
             $data = readfile($img["tmp_name"]);
             header("Location: display_image.php?image=" . urlencode($data));
-            exit();
+            break;
+        case "addItem":
+            if($_SERVER['REQUEST_METHOD'] === 'POST') {
+                $data = json_decode(file_get_contents('php://input'), true); // Assuming JSON payload
+                \php\AddItem::handlePostRequest($data);
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "globalCollection":
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+                \php\GlobalCollection::fetchAllItems();
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "getFriends":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                \php\Friends::getFriendsList($post["username"]);
+            }else{
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "addFriend":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                \php\Friends::addFriend($post["username"],$post["friend"]);
+            }else{
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
         default:
             var_dump($dir);
             print("Not a valid API path!");
