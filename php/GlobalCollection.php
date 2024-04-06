@@ -31,9 +31,5 @@ class GlobalCollection
 }
 
 // Call the function based on the request method
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    GlobalCollection::fetchAllItems();
-} else {
-    echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
-}
+
 ?>
