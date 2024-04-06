@@ -1,0 +1,145 @@
+<?php
+if (!isset($_SERVER['HTTPS'])) {
+    // Redirect to HTTPS if not already
+    header("Location: https://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+    exit();
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>codingmuppets</title>
+  <style>
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(4, 24cqw); /* Create 4 columns */
+      gap: 1cqw; /* Add some gap between elements */
+      font-size: 1.5cqw;
+    }
+
+    .grid-item {
+      border: 1px solid #ccc;
+      /*padding: 10px;*/
+      text-align: left;
+      width: 23cqw;
+      height: 15cqw;
+      overflow: hidden;
+    }
+
+    .grid-item img {
+      width: 100%; /* Make image fully occupy the available width */
+      height: auto; /* Adjust height automatically to maintain aspect ratio */
+      display: block; /* Remove extra space below images */
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body onload="searchCollections()">
+<noscript>You need to enable JavaScript to run this app.</noscript>
+<div>
+  <h1>Search Collection</h1>
+  <form id="searchForm">
+    <label>
+      Search Term:
+      <input
+              type="text"
+              id="search"
+              name="search"
+      />
+    </label>
+    <br/>
+    <button type="submit" onclick="searchCollections()">Search</button>
+  </form>
+</div>
+<div class="grid-container" id="gridContainer" style="width: 100px"></div>
+
+<script>
+  // Function to send search term to API and display results
+  // document.getElementById('searchForm').addEventListener('submit', searchCollections);
+
+
+  function searchCollections(){
+    // event.preventDefault(); // Prevent form submission
+
+    // Get search term from form
+    let search = document.getElementById('search').value;
+    const getParam = new URLSearchParams(window.location.search);
+    if(getParam.get("search")){
+      search = getParam.get("search")
+    }
+    let username = ""
+    if(getParam.get("username")){
+      username = getParam.get("username")
+    }
+    let boolean = "false"
+    if(getParam.get("friends")){
+      boolean = getParam.get("friends")
+    }
+
+    // Send POST request to search API
+    fetch("../cse-442o/api/searchCollection?search="+search+"&username="+username+"&friends="+boolean, {
+      // fetch("../s24semesterproject-codingmuppets/api/searchCollection?search="+search+"&username="+username+"&friends="+boolean, {
+    })
+              .then(response => response.json())
+              .then(data => {
+                // Clear previous search results
+                document.getElementById('gridContainer').innerHTML = '';
+
+                // Display search results in grid
+                const gridContainer = document.getElementById('gridContainer');
+                data.forEach(element => {
+                  const gridItem = document.createElement('div');
+                  gridItem.classList.add('grid-item');
+                  let gridItemText = "";
+                  let dataJSON = JSON.parse(element["data"])
+                  if ("shoe-name" in dataJSON) {
+                    gridItemText += "<div><b>"+dataJSON["shoe-name"]+"</b>";
+                  }
+                  if ("image" in dataJSON) {
+                    gridItemText += "<div><img src='" + dataJSON["image"] + "' alt='User Image'/></div>";
+                  }
+                  if ("shoe-size" in dataJSON) {
+                    gridItemText += "<div>Size: "+dataJSON["shoe-size"]+"</div>>"
+                  }
+                  if ("shoe-quality" in dataJSON) {
+                    gridItemText += "<div>Quality: "+dataJSON["shoe-quality"]+"</div>"
+                  }
+                  if ("shoe-material" in dataJSON) {
+                    gridItemText += "<div>Material: "+dataJSON["shoe-material"]+"</div>"
+                  }
+                  gridItem.innerHTML = gridItemText;
+                  gridContainer.appendChild(gridItem);
+                });
+              })
+              .catch(error => console.error('Error:', error));
+  }
+
+  // Function to send image data to API
+  function uploadImage() {
+    // Get image file from form
+    const image = document.getElementById('image').files[0]; // Get the first file selected
+
+    // Create FormData object to send multipart/form-data
+    const formData = new FormData();
+    formData.append('image', image);
+
+    // Send POST request to image upload API
+    // fetch("../cse-442o/s24semesterproject-codingmuppets/api/upload_image", {
+    fetch("../s24semesterproject-codingmuppets/api/upload_image", {
+      method: 'POST',
+      body: formData
+    }).then(response => response.json())
+            .then(data => console.log(data.result))
+            .catch(error => console.error('Error:', error));
+  }
+
+  // Function to handle create account button click
+  function createAccount() {
+    // Redirect or perform other actions for creating a new account
+    alert('Redirecting to create account page'); // Example alert
+  }
+</script>
+</body>
+</html>
