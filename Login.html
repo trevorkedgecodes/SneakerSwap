@@ -119,8 +119,12 @@ if (!isset($_SERVER['HTTPS'])) {
               data.forEach(element => {
                 const gridItem = document.createElement('div');
                 gridItem.classList.add('grid-item');
-                gridItem.innerHTML = "<div><b>Username: </b>"+element["username"]+"</div><div><b>Data: </b>"+element["data"]+"</div>"
-                // gridItem.textContent = "Username: "+element["username"]+"\nData: "+element["data"];
+                var gridItemText = "<div><b>Username: </b>" + element["username"] + "</div><div><b>Data: </b>" + element["data"] + "</div>";
+                var dataJSON = JSON.parse(element["data"])
+                if ("image" in dataJSON) {
+                  gridItemText += "<div><img src='" + dataJSON["image"] + "' alt='User Image'/></div>";
+                }
+                gridItem.innerHTML = gridItemText;
                 gridContainer.appendChild(gridItem);
               });
             })
