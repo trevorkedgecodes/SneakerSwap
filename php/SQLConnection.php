@@ -1,5 +1,9 @@
 <?php
 
+
+//use mysqli;
+//use mysqli_sql_exception;
+
 namespace php;
 
 use mysqli;
@@ -13,14 +17,17 @@ class SQLConnection
         $db = $this->getDBLoginInfo();
         $this->connection = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
     }
+
     public function getConnection(): mysqli
     {
         return $this->connection;
     }
 
-    public function createAccount($data) {
-        if(checkAccountName($data["username"])){
-            echo(json_encode(["result" => "fail","message" => "Account with that name already exists."]));
+
+    public function createAccount($data)
+    {
+        if (checkAccountName($data["username"])) {
+            echo(json_encode(["result" => "fail", "message" => "Account with that name already exists."]));
             return false;
         }
         $conn = $this->connection;
@@ -31,48 +38,50 @@ class SQLConnection
         $hashedPassword = password_hash($data["password"], PASSWORD_DEFAULT);
         // Prepared statement to insert the new account
         $stmt = $conn->prepare("INSERT INTO users (username, password) VALUES (?, ?)");
-        if($stmt == false) {
-            echo(json_encode(["result" => "fail","message" => "Missing username or password."]));
+        if ($stmt == false) {
+            echo(json_encode(["result" => "fail", "message" => "Missing username or password."]));
             return;
         }
-        $stmt->bind_param("ss",  $data["username"], $hashedPassword);
+        $stmt->bind_param("ss", $data["username"], $hashedPassword);
         $stmt->execute();
         $stmt->close();
-        if(!isset($data["email"])){
+        if (!isset($data["email"])) {
             $data["eamil"] = "";
         }
-        if(!isset($data["age"])){
+        if (!isset($data["age"])) {
             $data["age"] = "";
         }
-        if(!isset($data["name"])){
+        if (!isset($data["name"])) {
             $data["name"] = "";
         }
         $this->setAccountInfo($data);
         return true;
     }
 
-    function checkLogin($data){
+    function checkLogin($data)
+    {
         if (isset($data['username']) and isset($data['password'])) {
             if (login($data['username'], $data['password'])) {
                 $token = bin2hex(random_bytes(32)); //Save this token for later use
-                echo(json_encode(["result" => "success","message" => "You are now logged in!","token"=>$token]));//temp return for correct login
+                echo(json_encode(["result" => "success", "message" => "You are now logged in!", "token" => $token]));//temp return for correct login
             } else {
-                echo(json_encode(["result" => "fail","message" => "Username or password incorrect!","token"=>null]));//temp return for incorrect login
+                echo(json_encode(["result" => "fail", "message" => "Username or password incorrect!", "token" => null]));//temp return for incorrect login
             }
         } else {
             //TODO add else case here for invalid data
-            echo(json_encode(["result" => "fail","message" => "Data sent was incorrect."]));
+            echo(json_encode(["result" => "fail", "message" => "Data sent was incorrect."]));
 
         }
     }
 
-    public function setAccountInfo($data){
+    public function setAccountInfo($data)
+    {
         // Database connection settings
         $db = $this->getDBLoginInfo();
         // Establish connection to the database
-        str_replace($data["email"],"<","&#60;");
-        str_replace($data["age"],"<","&#60;");
-        str_replace($data["name"],"<","&#60;");
+        str_replace($data["email"], "<", "&#60;");
+        str_replace($data["age"], "<", "&#60;");
+        str_replace($data["name"], "<", "&#60;");
 
         $conn = new mysqli($db["host"], $db["username"], $db["password"], $db["dbname"]);
 
@@ -84,10 +93,10 @@ class SQLConnection
         $stmt->fetch();
         $stmt->close();
 
-        if($count > 0) {
+        if ($count > 0) {
             // User exists, prepare an UPDATE statement
             $stmt = $conn->prepare("UPDATE info SET email = ?, age = ?, name = ? WHERE username = ?");
-            if($stmt === false){
+            if ($stmt === false) {
                 echo(json_encode(["result" => "DB connection error"]));
                 return;
             }
@@ -95,7 +104,7 @@ class SQLConnection
         } else {
             // User does not exist, prepare an INSERT statement
             $stmt = $conn->prepare("INSERT INTO info (username, email, age, name) VALUES (?, ?, ?, ?)");
-            if($stmt === false){
+            if ($stmt === false) {
                 echo(json_encode(["result" => "DB connection error"]));
                 self::createAccountInfoTable();
                 return;
@@ -107,14 +116,15 @@ class SQLConnection
             $stmt->execute();
             $stmt->close();
             echo(json_encode(["result" => "success"]));
-        }catch (mysqli_sql_exception $ex){
+        } catch (mysqli_sql_exception $ex) {
             echo(json_encode(["result" => "fail"]));
         }
     }
 
-    public function getAccountInfo($data){
-        if(!isset($data["username"])){
-            echo(json_encode(["result" => "fail","message" => "Data sent was incorrect."]));
+    public function getAccountInfo($data)
+    {
+        if (!isset($data["username"])) {
+            echo(json_encode(["result" => "fail", "message" => "Data sent was incorrect."]));
             return;
         }
         $username = $data["username"];
@@ -134,30 +144,33 @@ class SQLConnection
 
         if ($stmt->num_rows > 0) {
             // Username exists, fetch the password hash
-            $stmt->bind_result($v1,$v2, $v3, $v4, $v5);
+            $stmt->bind_result($v1, $v2, $v3, $v4, $v5);
             $stmt->fetch();
-            echo(json_encode(["id"=>$v1, "username"=>$v2, "email"=>$v3, "age"=>$v4, "name"=>$v5]));
+            echo(json_encode(["id" => $v1, "username" => $v2, "email" => $v3, "age" => $v4, "name" => $v5]));
         }
         $stmt->close();
         $conn->close();
         return false;
     }
 
-    public static function getDBLoginInfo(){
-        if(file_exists("login.json")){
-            return json_decode(file_get_contents("login.json"),null,512,JSON_OBJECT_AS_ARRAY);
-        }else{
-            file_put_contents("login.json",json_encode([
-                "host"=>"localhost",
-                "dbname"=>"cse442_2024_spring_team_o_db",
-                "username"=>"root",
-                "password"=>""
+
+    public static function getDBLoginInfo()
+    {
+        if (file_exists("login.json")) {
+            return json_decode(file_get_contents("login.json"), null, 512, JSON_OBJECT_AS_ARRAY);
+        } else {
+            file_put_contents("login.json", json_encode([
+                "host" => "localhost",
+                "dbname" => "cse442_2024_spring_team_o_db",
+                "username" => "root",
+                "password" => ""
             ]));
             return self::getDBLoginInfo();
         }
     }
 
-    public static function createAccountInfoTable(){
+    public static function createAccountInfoTable()
+    {
         // Database connection settings
         $db = self::getDBLoginInfo();
         // Establish connection to the database
@@ -177,7 +190,9 @@ class SQLConnection
         $stmt->close();
     }
 
-    public static function createUsersTable(){
+
+    public static function createUsersTable()
+    {
         // Database connection settings
         $db = getDBLoginInfo();
         // Establish connection to the database

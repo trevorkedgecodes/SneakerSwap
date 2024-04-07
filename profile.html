@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f7f7;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .profile-info {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Profile</h1>
+    <div id="profile-info" class="profile-info"></div>
+    <button onclick="window.location.href='profile_edit.html'">Edit</button>
+    <button onclick="window.location.href='home.html'">Home</button>
+</div>
+
+<script>
+    function getCookie(name) {
+        var nameEQ = name + "=";
+        var ca = document.cookie.split(';');
+        for(var i=0; i < ca.length; i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') c = c.substring(1,c.length);
+            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+        }
+        return null;
+    }
+
+    function fetchProfileInfo() {
+        const username = getCookie("username"); // Fetch username from cookie
+
+        if (!username) {
+            alert("You must be logged in to view the profile page.");
+            window.location.href = 'login.html';
+            return;
+        }
+        
+        fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/getAccountInfo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username: username }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.username) {
+                const profileInfo = document.getElementById('profile-info');
+                profileInfo.innerHTML = `
+                    <p>Username: ${data.username}</p>
+                    <p>Email: ${data.email}</p>
+                    <p>Age: ${data.age}</p>
+                    <p>Name: ${data.name}</p>
+                `;
+            } else {
+                alert("Failed to fetch profile data. Make sure you're logged in.");
+            }
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            alert("There was an error fetching the profile information.");
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", fetchProfileInfo);
+</script>
+
+</body>
+</html>

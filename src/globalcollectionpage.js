@@ -7,7 +7,11 @@ function GlobalCollectionPage() {
     // Fetch shoe data from backend API
     const fetchShoesData = async () => {
       try {
+
+        const response = await fetch('/api/shoes');
+
         const response = await fetch(fetch("../cse-442o/api/searchCollection?search="+search));
+
         if (!response.ok) {
           throw new Error('Failed to fetch shoe data');
         }
@@ -19,7 +23,8 @@ function GlobalCollectionPage() {
     };
 
     fetchShoesData();
-  }, []);
+
+  }, []); // Empty dependency array ensures the effect runs only once on component mount
 
   return (
     <div>

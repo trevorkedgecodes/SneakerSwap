@@ -1,24 +1,29 @@
 <?php
+
 namespace php;
 
+//require_once(getcwd() . "/php/SQLConnection.php");
 
 class Collections
 {
-    public static function getCollectionByName(string $username){
-        if($username == "none"){
-            return json_encode(["result"=>"fail"]);
+    public static function getCollectionByName(string $username)
+    {
+        if ($username == "none") {
+            echo(json_encode(["result" => "fail"]));
         }
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("SELECT * FROM collection WHERE username = ?");
-        if($stmt === false){
+
+        if ($stmt === false) {
             self::createCollectionTable();
-            return json_encode(["result"=>"Table not found"]);
+            echo(json_encode(["result" => "Table not found"]));
         }
-        $stmt->bind_param("s",$username);
+        $stmt->bind_param("s", $username);
         $stmt->execute();
         $stmt->store_result();
-        $stmt->bind_result($name,$data);
+        $stmt->bind_result($name, $data);
+
         $stmt->fetch();
 //        echo("yuh");
 //        return $data;
@@ -26,31 +31,42 @@ class Collections
         return null;
     }
 
-    public static function setCollectionByName(string $username){
-        if($username == "none"){
-            echo("what?");
-            return json_encode(["result"=>"fail"]);
+
+    public static function setCollectionByName(string $username)
+    {
+        if ($username == "none") {
+            echo(json_encode(["result" => "fail"]));
+            return null;
         }
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("INSERT INTO collection (username, data ) VALUES (?, ?)");
-        if($stmt === false){
+
+        if ($stmt === false) {
             self::createCollectionTable();
-            echo("what? 2");
-            return json_encode(["result"=>"Table not found"]);
+            echo(json_encode(["result" => "Table not found"]));
+            return null;
         }
-        $blob = json_encode(["test"=>"data"]);
-        $stmt->bind_param("ss",$username,$blob);
+        $blob = json_encode(["test" => "TESTING DATA"]);
+        $stmt->bind_param("ss", $username, $blob);
         $stmt->execute();
 //        $stmt->bind_result($name,$data);
 //        echo("yuh");
 //        return $data;
-        echo(json_encode(["result"=>"set collection for {$username}"]));
+        echo(json_encode(["result" => "set collection for {$username}"]));
         return null;
     }
 
-    public static function getAllCollectionsSearched(String $searchData){
+    public static function getAllCollectionsSearched(string $searchData,string $username = null, array $friends = [])
+    {
         $searchData = strtolower($searchData);
+//        if($friendsOnly){
+//            $friends = Friends::getFriendsList($username, false);
+//            if($friends and $friends !== []) {
+//                echo("found friend array");
+//                $searchData = array_merge($searchData, $friends);
+//            }
+//        }
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("SELECT * FROM collection");
@@ -61,24 +77,39 @@ class Collections
         // Fetch each row from the result set
         while ($row = $result->fetch_assoc()) {
             // Append the row to the collections array
-            $data = json_decode(strtolower($row["data"]),null,512,JSON_OBJECT_AS_ARRAY);
-            if(!$data){
-                break;
-            }
-            $data = array_values($data);
-            if(strpos(($row["username"]??""),$searchData)!==false or in_array($searchData,$data)) {
-                $collections[] = $row;
+            $data = json_decode(strtolower($row["data"]), null, 512, JSON_OBJECT_AS_ARRAY);
+            if ($data) {
+                $data = array_values($data);
+                $search = $row["username"] ?? "";
+                if ($searchData !== "") {
+                    if (strpos(($search), $searchData) !== false or in_array($searchData, $data)) {
+                        $collections[] = $row;
+                    }
+                } elseif ($searchData === "") {
+                    $collections[] = $row;
+                }
             }
         }
-        if($collections !== []) {
+        $newData = array();
+        if($friends != [] and ($friends !== false)){
+            foreach($collections as $item){
+                if(in_array($item["username"], $friends)){
+                    $newData[] = $item;
+                }
+            }
+            $collections = $newData;
+        }
+        if ($collections !== []) {
             echo(json_encode($collections));
-        }else{
-            echo(json_encode(["result"=>"No result found!"]));
+        } else {
+            echo(json_encode(["result" => "No result found!"]));
         }
         return null;
     }
 
-    public static function createCollectionTable(){
+
+    public static function createCollectionTable()
+    {
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare(

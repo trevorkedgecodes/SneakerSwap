@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f7f7;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        input[type="text"], input[type="email"], input[type="number"] {
+            width: calc(100% - 22px); /* Adjust for border and padding */
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Edit Profile</h1>
+    <input type="email" id="email" placeholder="Email">
+    <input type="number" id="age" placeholder="Age">
+    <input type="text" id="name" placeholder="Name">
+    <button onclick="saveProfile()">Save</button>
+</div>
+
+<script>
+    function getCookie(name) {
+        var nameEQ = name + "=";
+        var ca = document.cookie.split(';');
+        for(var i=0;i < ca.length;i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') c = c.substring(1,c.length);
+            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+        }
+        return null;
+    }
+
+    function saveProfile() {
+        const email = document.getElementById('email').value;
+        const age = document.getElementById('age').value;
+        const name = document.getElementById('name').value;
+        const username = getCookie("username"); // Dynamically set based on logged-in user
+
+        if (!username) {
+            alert("You must be logged in to update your profile.");
+            return;
+        }
+
+        fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/setAccountInfo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username: username, email: email, age: age, name: name}),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.result === "success") {
+                alert("Profile updated successfully");
+                // Here you might also want to update the cookie if you store any of this info there
+                window.location.href = "profile.html"; // Redirect back to the profile page
+            } else {
+                alert("Failed to update profile.");
+            }
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            alert("There was an error updating the profile.");
+        });
+    }
+</script>
+
+</body>
+</html>

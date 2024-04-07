@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f7f7f7;
+            text-align: center;
+        }
+        .welcome-message {
+            margin-bottom: 20px;
+        }
+        .link {
+            display: inline-block;
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 5px;
+            transition: background-color 0.3s ease;
+        }
+        .link:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-message">
+        <h1>Welcome! <span id="username"></span></h1>
+    </div>
+    <a href="Collection.html" class="link">Search</a>
+    <a href="mycollection.html" class="link">MyCollection</a>
+    <a href="profile.html" class="link">Profile</a>
+
+    <script>
+        // Assuming the username is stored in a cookie named 'username'
+        // You could instead pass it via URL parameters if coming from a login page, or use localStorage/sessionStorage.
+        function getUsernameFromCookie(name) {
+            let cookies = decodeURIComponent(document.cookie).split(';');
+            for(let i = 0; i <cookies.length; i++) {
+                let cookie = cookies[i];
+                while (cookie.charAt(0) === ' ') {
+                    cookie = cookie.substring(1);
+                }
+                if (cookie.indexOf(name + "=") === 0) {
+                    return cookie.substring(name.length + 1, cookie.length);
+                }
+            }
+            return "";
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const usernameSpan = document.getElementById('username');
+            const username = getUsernameFromCookie('username');
+            usernameSpan.textContent = username ? username : 'User';
+        });
+    </script>
+</body>
+</html>

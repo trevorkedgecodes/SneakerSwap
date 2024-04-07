@@ -1,6 +1,15 @@
 <?php
-include "php\SQLConnection.php";
-include "php\Collections.php";
+
+//use SQLConnection;
+//use Collections;
+//include "\SQLConnection.php";
+//include "\Collections.php";
+
+require_once(getcwd()."/php/Collections.php");
+require_once(getcwd()."/php/SQLConnection.php");
+require_once(getcwd()."/php/AddItem.php");
+require_once(getcwd()."/php/GlobalCollection.php");
+require_once(getcwd()."/php/Friends.php");
 
 abstract class Index{
 }
@@ -89,7 +98,7 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             break;
         case "getCollection":
             $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            if($_SERVER['REQUEST_METHOD'] === 'POST'){
+            if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 $username = $post["username"] ?? null;
                 if($username === null){
                     echo(json_encode(["result"=>"no username sent with request"]));
@@ -103,16 +112,25 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             }
             break;
         case "searchCollection":
-            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
-            if($post["search"]??""!=="") {
-                \php\Collections::getAllCollectionsSearched($post["search"]);
-            }else{
-                /**TODO change this to be getGlobalCollection() */
-                echo(json_encode(["result"=>"A search parameter must be entered"]));
+//            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+//            if($post["search"]??null !== null) {
+            if($_SERVER['REQUEST_METHOD'] === "GET") {
+                $friendsOnly = $_GET["friends"] ?? "false";
+                $friends = [];
+                $username = $_GET["username"] ?? null;
+                if($friendsOnly === "true"){
+                    $friends = \php\Friends::getFriendsList($username,false);
+                }
+
+                \php\Collections::getAllCollectionsSearched($_GET["search"],$username,$friends);
             }
+//            }else{
+//                /**TODO change this to be getGlobalCollection() */
+//                echo(json_encode(["result"=>"A search parameter must be entered"]));
+//            }
             break;
         case "getGlobalCollection":
-            // add a function that just returns the entire database collection
+            \php\GlobalCollection::fetchAllItems();
             break;
         case "addCollection":
             // add a function that adds a collection to the database for a user
@@ -123,11 +141,44 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
             header("Content-Type: image/png");
             $data = readfile($img["tmp_name"]);
             header("Location: display_image.php?image=" . urlencode($data));
-            exit();
+            break;
+        case "addItem":
+            if($_SERVER['REQUEST_METHOD'] === 'POST') {
+                $data = json_decode(file_get_contents('php://input'), true); // Assuming JSON payload
+                \php\AddItem::handlePostRequest($data);
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "globalCollection":
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+                \php\GlobalCollection::fetchAllItems();
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "getFriends":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                \php\Friends::getFriendsList($post["username"]);
+            }else{
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "addFriend":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                \php\Friends::addFriend($post["username"],$post["friend"]);
+            }else{
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
         default:
-            var_dump("{$dir} is not a valid api path!");
+            var_dump($dir);
+            print("Not a valid API path!");
     }
 }else{
-    var_dump("{$dir} is not a valid api path!");
+    var_dump($dir);
+    print("Not a valid API path!");
 }
 ?>
