@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Item</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f7f7;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Add Item</h1>
+    <input type="text" id="shoeName" placeholder="Shoe Name">
+    <input type="text" id="shoeSize" placeholder="Shoe Size">
+    <input type="text" id="shoeQuality" placeholder="Shoe Quality">
+    <input type="text" id="shoeMaterial" placeholder="Shoe Material">
+    <input type="text" id="imageUrl" placeholder="Image URL">
+    <button onclick="addItem()">Add Item</button>
+</div>
+
+<script>
+    function getCookie(name) {
+        var nameEQ = name + "=";
+        var ca = document.cookie.split(';');
+        for(var i=0;i < ca.length;i++) {
+            var c = ca[i];
+            while (c.charAt(0)==' ') c = c.substring(1,c.length);
+            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+        }
+        return null;
+    }
+
+    function addItem() {
+        // Fetch the username from cookies
+        const username = getCookie("username");
+
+        if (!username) {
+            alert("You must be logged in to add an item.");
+            return;
+        }
+
+        // Construct the data object correctly
+        const itemData = {
+            'username': username, // Ensure you include the username directly here
+            'shoe-name': document.getElementById('shoeName').value,
+            'shoe-size': document.getElementById('shoeSize').value,
+            'shoe-quality': document.getElementById('shoeQuality').value,
+            'shoe-material': document.getElementById('shoeMaterial').value,
+            'image': document.getElementById('imageUrl').value
+        };
+
+        fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/addItem', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(itemData), // Send the entire itemData as JSON
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.result === "success") {
+                alert("Item added to collection");
+                // Redirect to MyCollection page to see the new item
+                window.location.href = 'mycollection.html';
+            } else {
+                alert("Failed to add item");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("There was an error adding the item.");
+        });
+    }
+</script>
+
+</body>
+</html>
