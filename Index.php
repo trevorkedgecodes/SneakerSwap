@@ -1,4 +1,5 @@
 <?php
+
 //use SQLConnection;
 //use Collections;
 //include "\SQLConnection.php";
@@ -9,6 +10,7 @@ require_once(getcwd()."/php/SQLConnection.php");
 require_once(getcwd()."/php/AddItem.php");
 require_once(getcwd()."/php/GlobalCollection.php");
 require_once(getcwd()."/php/Friends.php");
+
 abstract class Index{
 }
 

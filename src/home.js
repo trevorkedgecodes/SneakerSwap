@@ -196,7 +196,6 @@ const Home = (props) => {
             >
               Followed Page
             </Button>
-
           </>
         )}
       </div>

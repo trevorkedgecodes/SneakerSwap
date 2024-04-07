@@ -5,13 +5,13 @@
 //use mysqli_sql_exception;
 
 namespace php;
+
 use mysqli;
 use mysqli_sql_exception;
 
 class SQLConnection
 {
     private $connection = null;
-
     public function __construct()
     {
         $db = $this->getDBLoginInfo();
@@ -22,6 +22,7 @@ class SQLConnection
     {
         return $this->connection;
     }
+
 
     public function createAccount($data)
     {
@@ -152,6 +153,7 @@ class SQLConnection
         return false;
     }
 
+
     public static function getDBLoginInfo()
     {
         if (file_exists("login.json")) {
@@ -187,6 +189,7 @@ class SQLConnection
         $stmt->execute();
         $stmt->close();
     }
+
 
     public static function createUsersTable()
     {

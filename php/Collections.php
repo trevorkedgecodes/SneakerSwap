@@ -14,6 +14,7 @@ class Collections
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("SELECT * FROM collection WHERE username = ?");
+
         if ($stmt === false) {
             self::createCollectionTable();
             echo(json_encode(["result" => "Table not found"]));
@@ -22,12 +23,14 @@ class Collections
         $stmt->execute();
         $stmt->store_result();
         $stmt->bind_result($name, $data);
+
         $stmt->fetch();
 //        echo("yuh");
 //        return $data;
         echo($data);
         return null;
     }
+
 
     public static function setCollectionByName(string $username)
     {
@@ -38,6 +41,7 @@ class Collections
         $db = new SQLConnection();
         $conn = $db->getConnection();
         $stmt = $conn->prepare("INSERT INTO collection (username, data ) VALUES (?, ?)");
+
         if ($stmt === false) {
             self::createCollectionTable();
             echo(json_encode(["result" => "Table not found"]));
@@ -102,6 +106,7 @@ class Collections
         }
         return null;
     }
+
 
     public static function createCollectionTable()
     {
