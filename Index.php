@@ -9,6 +9,7 @@ require_once(getcwd()."/php/SQLConnection.php");
 require_once(getcwd()."/php/AddItem.php");
 require_once(getcwd()."/php/GlobalCollection.php");
 require_once(getcwd()."/php/Friends.php");
+require_once(getcwd()."/php/Chat.php");
 abstract class Index{
 }
 
@@ -169,6 +170,27 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 \php\Friends::addFriend($post["username"],$post["friend"]);
             }else{
                 echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "getChat":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $fromUser = $post["fromUser"] ?? "";
+                $toUser = $post["toUser"] ?? "";
+                \php\Chat::getChat($post["fromUser"],$post["toUser"]);
+            }else{
+                echo json_encode(["result" => "failed to get chat"]);
+            }
+            break;
+        case "addChat":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $fromUser = $post["fromUser"] ?? "";
+                $toUser = $post["toUser"] ?? "";
+                $message = $post["message"] ?? "";
+                \php\Chat::addChat($fromUser,$toUser,$message);
+            }else{
+                echo json_encode(["result" => "failed to add chat"]);
             }
             break;
         default:
