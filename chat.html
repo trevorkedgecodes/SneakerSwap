@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            margin: 0;
+            background: #f3f3f3;
+        }
+        #chatWindow {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 10px;
+            min-height: 300px;
+            margin-bottom: 10px;
+            overflow-y: auto;
+        }
+        #messageInput {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+        #sendButton {
+            width: 18%;
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        #sendButton:hover {
+            background-color: #0056b3;
+        }
+        .message {
+            padding: 5px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div id="chatWindow"></div>
+    <input type="text" id="messageInput" placeholder="Type your message here...">
+    <button id="sendButton" onclick="sendMessage()">Send</button>
+    
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromUser = urlParams.get('fromUser');
+        const toUser = urlParams.get('toUser');
+
+        function fetchMessages() {
+            fetch("https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/getChatMessages", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fromUser: fromUser, toUser: toUser })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const chatWindow = document.getElementById('chatWindow');
+                chatWindow.innerHTML = data.map(msg => `<div class="message">${msg}</div>`).join('');
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value;
+            messageInput.value = ''; // Clear input after sending
+            fetch("https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/addChat", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fromUser: fromUser, toUser: toUser, message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Message sent:', data);
+                fetchMessages(); // Refresh chat window
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchMessages(); // Initial fetch for the chat history
+            setInterval(fetchMessages, 5000); // Polling every 5 seconds to get new messages
+        });
+    </script>
+</body>
+</html>
