@@ -94,6 +94,7 @@ if (!isset($_SERVER['HTTPS'])) {
                   gridItem.classList.add('grid-item');
                   let gridItemText = "";
                   let dataJSON = JSON.parse(element["data"])
+                  const username = element["username"];
                   if ("shoe-name" in dataJSON) {
                     gridItemText += "<div><b>"+dataJSON["shoe-name"]+"</b>";
                   }
@@ -109,13 +110,31 @@ if (!isset($_SERVER['HTTPS'])) {
                   if ("shoe-material" in dataJSON) {
                     gridItemText += "<div>Material: "+dataJSON["shoe-material"]+"</div>"
                   }
+                  // Add Chat button
+                  gridItemText += `<button onclick="openChat('${username}')">Chat</button>`;
                   gridItem.innerHTML = gridItemText;
                   gridContainer.appendChild(gridItem);
                 });
               })
               .catch(error => console.error('Error:', error));
   }
-
+  function getCookie(name) {
+    var nameEQ = name + "="; // Format that each cookie key will have
+    var ca = document.cookie.split(';'); // Split cookie string into individual "key=value" pairs
+    for(var i=0; i < ca.length; i++) {
+        var c = ca[i]; // Get one "key=value" pair
+        while (c.charAt(0) == ' ') c = c.substring(1); // Trim leading whitespace
+        if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length); // Check if this is the requested cookie
+    }
+    return ""; // If the cookie name isn't found, return empty string
+  }
+    
+  function openChat(username) {
+    const currentUser = getCookie("username"); // Function to retrieve username from cookie
+    const chatLink = `chat.html?fromUser=${currentUser}&toUser=${username}`;
+    window.location.href = chatLink;
+  }
+    
   // Function to send image data to API
   function uploadImage() {
     // Get image file from form
