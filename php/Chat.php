@@ -31,11 +31,11 @@ class Chat
         $db = new SQLConnection();
         $conn = $db->getConnection();
 
-        if($to === "") {
-            $stmt = $conn->prepare("SELECT toUser FROM chat WHERE fromUser = ?");
-            $stmt->bind_param("s",$user);
+        if($user === "") {
+            $stmt = $conn->prepare("SELECT fromUser FROM chat WHERE toUser = ?");
+            $stmt->bind_param("s",$to);
         }else {
-            $stmt = $conn->prepare("SELECT message FROM chat WHERE fromUser = ? AND toUser = ?");
+            $stmt = $conn->prepare("SELECT * FROM chat WHERE fromUser = ? AND toUser = ?");
             $stmt->bind_param("ss",$user,$to);
         }
         if ($stmt === false) {
@@ -44,9 +44,12 @@ class Chat
             return;
         }
         $stmt->execute();
-        $stmt->store_result();
-        $stmt->bind_result($result);
-        $stmt->fetch();
+        //$stmt->store_result();
+        //$stmt->bind_result($to,$from,$result);
+        $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        if($user === ""){
+            $result = array_values(array_unique($result,SORT_REGULAR));
+        }
         echo(json_encode($result));
 
     }
