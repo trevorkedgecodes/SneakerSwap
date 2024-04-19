@@ -114,14 +114,16 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
 //            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
 //            if($post["search"]??null !== null) {
             if($_SERVER['REQUEST_METHOD'] === "GET") {
+                $search = $_GET["search"] ?? "";
                 $friendsOnly = $_GET["friends"] ?? "false";
+                $bookmarkedOnly = $_GET["bookmarked"] ?? "false";
                 $friends = [];
                 $username = $_GET["username"] ?? null;
                 if($friendsOnly === "true"){
                     $friends = \php\Friends::getFriendsList($username,false);
                 }
 
-                \php\Collections::getAllCollectionsSearched($_GET["search"],$username,$friends);
+                \php\Collections::getAllCollectionsSearched($search,$username,$friends,$bookmarkedOnly);
             }
 //            }else{
 //                /**TODO change this to be getGlobalCollection() */
@@ -191,6 +193,20 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 \php\Chat::addChat($fromUser,$toUser,$message);
             }else{
                 echo json_encode(["result" => "failed to add chat"]);
+            }
+            break;
+        case "addAsBookmarked":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                $collectionName = $post["collectionName"] ?? null;
+                $collectionOwner = $post["collectionOwner"] ?? null;
+                if($username and $collectionName and $collectionOwner) {
+                    $data = json_encode(["collectionName"=>$collectionName,"collectionOwner"=>$collectionOwner]);
+                    \php\Collections::addBookmarked($username,$data);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
             }
             break;
         default:

@@ -53,7 +53,7 @@ class Collections
         return null;
     }
 
-    public static function getAllCollectionsSearched(string $searchData,string $username = null, array $friends = [])
+    public static function getAllCollectionsSearched(string $searchData,string $username = null, array $friends = [], string $bookmarked = "false")
     {
         $searchData = strtolower($searchData);
 //        if($friendsOnly){
@@ -95,12 +95,73 @@ class Collections
             }
             $collections = $newData;
         }
+        $newData = array();
+        $bookmarks = self::getBookmarks($username);
+        if($bookmarked == "true"){
+            foreach ($collections as $item){
+                $data = json_decode($item["data"],null,512,JSON_OBJECT_AS_ARRAY);
+                if(in_array($item["username"],$bookmarks[1]) and in_array($data["shoe-name"] ?? "",$bookmarks[0])){
+                    $newData[] = $item;
+                }
+            }
+            $collections = $newData;
+        }
         if ($collections !== []) {
             echo(json_encode($collections));
         } else {
             echo(json_encode(["result" => "No result found!"]));
         }
         return null;
+    }
+
+    public static function getBookmarks($username){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("SELECT data FROM bookmarked WHERE username = ?");
+        if ($stmt === false) {
+            self::createBookmarkedTable();
+            echo(json_encode(["result" => "Table not found"]));
+            return null;
+        }
+        $stmt->bind_param("s",$username);
+        $stmt->execute();
+        $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $dataOne = array();
+        $dataTwo = array();
+        foreach ($result as $row){
+            $row = json_decode($row["data"],null,512,JSON_OBJECT_AS_ARRAY);
+//            var_dump($row);
+            if($row["collectionName"]){
+                $dataOne[] = $row["collectionName"];
+            }
+            if($row["collectionOwner"]){
+                $dataTwo[] = $row["collectionOwner"];
+            }
+        }
+        return [$dataOne,$dataTwo];
+    }
+
+    public static function addBookmarked($username,$data){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("INSERT INTO bookmarked (username, data) VALUES (?,?)");
+        if ($stmt === false) {
+            self::createBookmarkedTable();
+            echo(json_encode(["result" => "Table not found"]));
+            return null;
+        }
+        $stmt->bind_param("ss",$username,$data);
+        $stmt->execute();
+        echo(json_encode(["result" => "{$username} added an item to collection"]));
+        return null;
+    }
+
+    public static function createBookmarkedTable(){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("CREATE TABLE bookmarked (username TEXT NOT NULL, data TEXT NOT NULL )");
+        $stmt->execute();
+        $stmt->close();
     }
 
     public static function createCollectionTable()
