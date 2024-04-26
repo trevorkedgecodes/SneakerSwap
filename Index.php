@@ -1,5 +1,4 @@
 <?php
-
 //use SQLConnection;
 //use Collections;
 //include "\SQLConnection.php";
@@ -223,6 +222,19 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 \php\Chat::addChat($fromUser,$toUser,$message);
             }else{
                 echo json_encode(["result" => "failed to add chat"]);
+            }
+            break;
+        case "getPriorChatPartners":
+            if ($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), true);
+                $username = $post["username"] ?? "";
+                if (!empty($username)) {
+                    \php\Chat::priorChatPartners($username);
+                } else {
+                    echo json_encode(["result" => "fail", "message" => "Username is required"]);
+                }
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
             }
             break;
         case "addAsBookmarked":

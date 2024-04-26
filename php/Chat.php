@@ -31,29 +31,50 @@ class Chat
         $db = new SQLConnection();
         $conn = $db->getConnection();
 
-        if($user === "") {
-            $stmt = $conn->prepare("SELECT fromUser FROM chat WHERE toUser = ?");
-            $stmt->bind_param("s",$to);
-        }else {
-            $stmt = $conn->prepare("SELECT * FROM chat WHERE fromUser = ? AND toUser = ?");
-            $stmt->bind_param("ss",$user,$to);
-        }
+        // This SQL should fetch messages where the current user is either the sender or the receiver
+        $stmt = $conn->prepare("SELECT * FROM chat WHERE (fromUser = ? AND toUser = ?) OR (fromUser = ? AND toUser = ?)");
+
+
         if ($stmt === false) {
             self::createChatTable();
             echo(json_encode(["result" => "fail", "message" => "Database preparation error"]));
             return;
         }
+
+        $stmt->bind_param("ssss", $user, $to, $to, $user);  // Notice the parameters order change for the second condition
         $stmt->execute();
-        //$stmt->store_result();
-        //$stmt->bind_result($to,$from,$result);
         $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-        if($user === ""){
-            $result = array_values(array_unique($result,SORT_REGULAR));
-        }
-        echo(json_encode($result));
-
+        echo json_encode($result);
     }
+    
+    public static function priorChatPartners(string $currentUser)
+    {
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
 
+        // Query to find all users who have either sent or received a message to/from the current user
+        $stmt = $conn->prepare("
+            SELECT DISTINCT fromUser AS user FROM chat WHERE toUser = ?
+            UNION
+            SELECT DISTINCT toUser AS user FROM chat WHERE fromUser = ?
+        ");
+
+        if ($stmt === false) {
+            self::createChatTable();
+            echo(json_encode(["result" => "fail", "message" => "Database preparation error"]));
+            return;
+        }
+
+        $stmt->bind_param("ss", $currentUser, $currentUser);
+        $stmt->execute();
+        $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        
+        // Return unique users only
+        $uniqueUsers = array_unique(array_column($result, 'user'));
+        
+        echo(json_encode(array_values($uniqueUsers)));
+        $stmt->close();
+    }
 
     public static function createChatTable()
     {

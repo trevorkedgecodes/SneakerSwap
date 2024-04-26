@@ -5,25 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat</title>
     <style>
+        #navigation {
+            padding: 10px 0;
+            background: #f0f0f0;
+            border-bottom: 1px solid #ccc;
+            text-align: left;
+        }
+
+        #navigation button {
+            margin-right: 10px;
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #navigation button:hover {
+            background-color: #0056b3;
+        }
+
         body {
             font-family: Arial, sans-serif;
             padding: 10px;
             margin: 0;
             background: #f3f3f3;
         }
+
         #chatWindow {
             background: white;
             border: 1px solid #ccc;
             padding: 10px;
             min-height: 300px;
-            margin-bottom: 10px;
+            margin: 20px 0; /* Updated to give space for navigation */
             overflow-y: auto;
         }
+
         #messageInput {
             width: 80%;
             padding: 10px;
             border: 1px solid #ccc;
         }
+
         #sendButton {
             width: 18%;
             background-color: #007bff;
@@ -32,9 +55,11 @@
             border: none;
             cursor: pointer;
         }
+
         #sendButton:hover {
             background-color: #0056b3;
         }
+
         .message {
             padding: 5px;
             margin-bottom: 5px;
@@ -43,6 +68,14 @@
     </style>
 </head>
 <body>
+    <div id="navigation">
+        <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/home.html'">Home</button>
+        <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/Collection.html'">Search Collections</button>
+        <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/chatHome.html'">All Chats</button>
+    </div>
+    <div id="chatWindow"></div>
+    <input type="text" id="messageInput" placeholder="Type your message here...">
+    <button id="sendButton" onclick="sendMessage()">Send</button>
     <div id="chatWindow"></div>
     <input type="text" id="messageInput" placeholder="Type your message here...">
     <button id="sendButton" onclick="sendMessage()">Send</button>
@@ -53,7 +86,7 @@
         const toUser = urlParams.get('toUser');
 
         function fetchMessages() {
-            fetch("https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/getChatMessages", {
+            fetch("https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/getChat", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ fromUser: fromUser, toUser: toUser })
@@ -61,9 +94,8 @@
             .then(response => response.json())
             .then(data => {
                 const chatWindow = document.getElementById('chatWindow');
-                chatWindow.innerHTML = data.map(msg => `<div class="message">${msg}</div>`).join('');
+                chatWindow.innerHTML = data.map(item => `<div class="message"><strong>${item.fromUser}:</strong> ${item.message}</div>`).join('');
             })
-            .catch(error => console.error('Error:', error));
         }
 
         function sendMessage() {
