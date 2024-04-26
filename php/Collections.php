@@ -121,7 +121,7 @@ class Collections
     public static function getBookmarks($username){
         $db = new SQLConnection();
         $conn = $db->getConnection();
-        $stmt = $conn->prepare("SELECT data FROM bookmarked WHERE username = ?");
+        $stmt = $conn->prepare("SELECT * FROM bookmarked WHERE username = ?");
         if ($stmt === false) {
             self::createBookmarkedTable();
             echo(json_encode(["result" => "Table not found"]));
@@ -144,6 +144,7 @@ class Collections
         }
         return [$dataOne,$dataTwo];
     }
+
 
     public static function addBookmarked($username,$data){
         $db = new SQLConnection();
@@ -168,6 +169,14 @@ class Collections
         $stmt->close();
     }
 
+    public static function createCartTable(){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("CREATE TABLE cart (username TEXT NOT NULL, INT TEXT NOT NULL )");
+        $stmt->execute();
+        $stmt->close();
+    }
+
     public static function createCollectionTable()
     {
         $db = new SQLConnection();
@@ -180,4 +189,70 @@ class Collections
         $stmt->execute();
         $stmt->close();
     }
+
+
+
+
+
+
+    public static function addToCart($username,$id){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("INSERT INTO cart (username, id) VALUES (?,?)");
+        if ($stmt === false) {
+            self::createCartTable();
+            echo(json_encode(["result" => "Table not found"]));
+            return null;
+        }
+        $stmt->bind_param("ss",$username,$data);
+        $stmt->execute();
+        echo(json_encode(["result" => "{$username} added an item to collection"]));
+        return null;
+    }
+
+    public static function removeFromCart($username,$id){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("DELETE FROM cart
+WHERE username = ? AND id = ?");
+        if ($stmt === false) {
+            self::createCartTable();
+            echo(json_encode(["result" => "Table not found"]));
+            return null;
+        }
+        $stmt->bind_param("ss",$username,$data);
+        $stmt->execute();
+        echo(json_encode(["result" => "{$username} removed an item to collection"]));
+        return null;
+    }
+
+
+    public static function getCart($username){
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+        $stmt = $conn->prepare("SELECT * FROM cart WHERE username = ?");
+        if ($stmt === false) {
+            self::createBookmarkedTable();
+            echo(json_encode(["result" => "Table not found"]));
+            return null;
+        }
+        $stmt->bind_param("s",$username);
+        $stmt->execute();
+        $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $dataOne = array();
+        $dataTwo = array();
+        foreach ($result as $row){
+            $row = json_decode($row["data"],null,512,JSON_OBJECT_AS_ARRAY);
+//            var_dump($row);
+            if($row["collectionName"]){
+                $dataOne[] = $row["collectionName"];
+            }
+            if($row["collectionOwner"]){
+                $dataTwo[] = $row["collectionOwner"];
+            }
+        }
+        return [$dataOne,$dataTwo];
+    }
+
+
 }
