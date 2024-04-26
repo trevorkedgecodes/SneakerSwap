@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -15,6 +16,14 @@
             margin: 0;
             background-color: #f7f7f7;
             text-align: center;
+            position: relative;
+        }
+        #dark-mode-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
         }
         .welcome-message {
             margin-bottom: 20px;
@@ -32,20 +41,28 @@
         .link:hover {
             background-color: #0056b3;
         }
+        /* Dark mode styles */
+        body.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+        }
+        .link.dark-mode {
+            background-color: #0056b3;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body>
+    <i id="dark-mode-toggle" class="fas fa-moon"></i>
     <div class="welcome-message">
         <h1>Welcome! <span id="username"></span></h1>
     </div>
     <a href="Collection.html" class="link">Search</a>
     <a href="mycollection.html" class="link">MyCollection</a>
     <a href="profile.html" class="link">Profile</a>
-    <a href="chatHome.html" class="link">Chats</a>
+    <a href="chat.html" class="link">Chats</a>
     
     <script>
-        // Assuming the username is stored in a cookie named 'username'
-        // You could instead pass it via URL parameters if coming from a login page, or use localStorage/sessionStorage.
         function getUsernameFromCookie(name) {
             let cookies = decodeURIComponent(document.cookie).split(';');
             for(let i = 0; i <cookies.length; i++) {
@@ -64,7 +81,31 @@
             const usernameSpan = document.getElementById('username');
             const username = getUsernameFromCookie('username');
             usernameSpan.textContent = username ? username : 'User';
+
+            // Dark Mode Toggle Setup
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.onclick = toggleDarkMode; // Attach click event to toggle dark mode
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+            }
         });
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            // Change icon based on dark mode status
+            if (isDarkMode) {
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                toggleIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
     </script>
 </body>
 </html>
+

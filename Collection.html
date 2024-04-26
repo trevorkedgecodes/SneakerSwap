@@ -1,211 +1,173 @@
-<?php
-if (!isset($_SERVER['HTTPS'])) {
-    // Redirect to HTTPS if not already
-    header("Location: https://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
-    exit();
-}
-?>
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>codingmuppets</title>
-  <style>
-    .grid-container {
-      display: grid;
-      grid-template-columns: repeat(4, 24cqw); /* Create 4 columns */
-      gap: 1cqw; /* Add some gap between elements */
-      font-size: 1.5cqw;
-    }
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Search Collections</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+        <link href="https://fonts.googleapis.com/css?family=Arial:400,700" rel="stylesheet" />
+        <style>
+            body {
+                font-family: "Arial", sans-serif;
+                margin: 0;
+                padding: 20px;
+                background-color: #f7f7f7;
+                position: relative;
+                text-align: center;
+            }
 
-    .grid-item {
-      border: 1px solid #ccc;
-      /*padding: 10px;*/
-      text-align: left;
-      width: 23cqw;
-      height: 25cqw;
-      overflow: hidden;
-    }
+            #homeButton {
+                position: absolute;
+                top: 44px;
+                left: 36px;
+                padding: 5px 10px;
+                font-size: 14px;
+                width: auto;
+            }
+            #homeButton:hover {
+                background-color: #0056b3;
+            }
 
-    .grid-item img {
-      width: 100%; /* Make image fully occupy the available width */
-      height: auto; /* Adjust height automatically to maintain aspect ratio */
-      display: block; /* Remove extra space below images */
-      overflow: hidden;
-    }
-  </style>
-</head>
-<body onload="searchCollections()">
-<noscript>You need to enable JavaScript to run this app.</noscript>
-<div>
-  <h1>Search Collection</h1>
-  <form id="searchForm">
-    <label>
-      Search Term:
-      <input
-              type="text"
-              id="search"
-              name="search"
-      />
-    </label>
-    <br/>
-    <button type="submit" onclick="searchCollections()">Search</button>
-  </form>
-</div>
-<div class="grid-container" id="gridContainer" style="width: 100px"></div>
+            #dark-mode-toggle {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                font-size: 24px;
+                cursor: pointer;
+            }
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+                background: #ffffff;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            }
 
-<script>
-  // Function to send search term to API and display results
-  // document.getElementById('searchForm').addEventListener('submit', searchCollections);
+            input[type="text"],
+            button {
+                width: calc(100% - 22px);
+                padding: 10px;
+                margin: 10px 0;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                box-sizing: border-box;
+            }
 
+            button {
+                background-color: #007bff;
+                color: white;
+                border: none;
+                cursor: pointer;
+            }
 
-  function searchCollections(){
-    // event.preventDefault(); // Prevent form submission
+            button:hover {
+                background-color: #0056b3;
+            }
 
-    // Get search term from form
-    let search = document.getElementById('search').value;
-    const getParam = new URLSearchParams(window.location.search);
-    if(getParam.get("search")){
-      search = getParam.get("search")
-    }
-    let username = ""
-    if(getParam.get("username")){
-      username = getParam.get("username")
-    }
-    let boolean = "false"
-    if(getParam.get("friends")){
-      boolean = getParam.get("friends")
-    }
+            .grid-container {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 20px;
+            }
 
-    // Send POST request to search API
-    fetch("../cse-442o/api/searchCollection?search="+search+"&username="+username+"&friends="+boolean, {
-      // fetch("../s24semesterproject-codingmuppets/api/searchCollection?search="+search+"&username="+username+"&friends="+boolean, {
-    })
-              .then(response => response.json())
-              .then(data => {
-                // Clear previous search results
-                document.getElementById('gridContainer').innerHTML = '';
+            .grid-item {
+                background: #ffffff;
+                border: 1px solid #ddd;
+                padding: 10px;
+                border-radius: 5px;
+                text-align: left;
+            }
 
-                // Display search results in grid
-                const gridContainer = document.getElementById('gridContainer');
-                data.forEach(element => {
-                  const gridItem = document.createElement('div');
-                  const username = element["username"];
-                  let dataJSON = JSON.parse(element["data"])
-                  gridItem.classList.add('grid-item');
+            .grid-item img {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
 
-                  let gridItemContent = `
-                    <div><b>${dataJSON['shoe-name']}</b></div>
-                    <img src="${dataJSON['image']}" alt="Shoe Image">
-                    <div>Size: ${dataJSON['shoe-size']}</div>
-                    <div>Quality: ${dataJSON['shoe-quality']}</div>
-                    <div>Material: ${dataJSON['shoe-material']}</div>
+            /* Dark mode styles */
+            body.dark-mode {
+                background-color: #333;
+                color: #f7f7f7;
+            }
+
+            .container.dark-mode {
+                background-color: #2c2c2c;
+                color: #f7f7f7;
+            }
+            .dark-mode .grid-item {
+                background-color: #2c2c2c; 
+                color: #f7f7f7;
+            }
+
+            button.dark-mode,
+            button:hover.dark-mode {
+                background-color: #0056b3;
+            }
+        </style>
+    </head>
+    <body>
+        <i id="dark-mode-toggle" class="fas fa-moon" onclick="toggleDarkMode()"></i>
+        <div class="container">
+            <button id="homeButton" onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/home.html'">Home</button>
+            <h1>Search Collection</h1>
+            <input type="text" id="search" placeholder="Enter search term" />
+            <button onclick="searchCollections()">Search</button>
+            <button onclick="filterBookmarked()">Show Bookmarked</button>
+            <div class="grid-container" id="gridContainer"></div>
+        </div>
+
+        <script>
+            function searchCollections() {
+                const search = document.getElementById("search").value;
+                fetch(`../cse-442o/api/searchCollection?search=${search}`)
+                    .then((response) => response.json())
+                    .then((data) => updateGrid(data))
+                    .catch((error) => console.error("Error:", error));
+            }
+
+            function filterBookmarked() {
+                fetch("../cse-442o/api/searchCollection?bookmarked=true")
+                    .then((response) => response.json())
+                    .then((data) => updateGrid(data))
+                    .catch((error) => console.error("Error:", error));
+            }
+
+            function updateGrid(data) {
+                const gridContainer = document.getElementById("gridContainer");
+                gridContainer.innerHTML = ""; // Clear previous items
+                data.forEach((element) => {
+                    const gridItem = document.createElement("div");
+                    gridItem.classList.add("grid-item");
+                    const username = element["username"];
+                    let dataJSON = JSON.parse(element.data);
+
+                    gridItem.innerHTML = `
+                    <div><b>${dataJSON["shoe-name"]}</b></div>
+                    <img src="${dataJSON["image"]}" alt="Shoe Image">
+                    <div>Size: ${dataJSON["shoe-size"]}</div>
+                    <div>Quality: ${dataJSON["shoe-quality"]}</div>
+                    <div>Material: ${dataJSON["shoe-material"]}</div>
                     <button onclick="openChat('${username}')">Chat</button>
-                    <button onclick="addBookmark('${username}', '${dataJSON['shoe-name']}')">Bookmark</button>
+                    <button onclick="addBookmark('${username}', '${dataJSON["shoe-name"]}')">Bookmark</button>
                   `;
-                    
-                  gridItem.innerHTML = gridItemContent;
-                  gridContainer.appendChild(gridItem);
+                    gridContainer.appendChild(gridItem);
                 });
-              })
-              .catch(error => console.error('Error:', error));
-  }
-  function getCookie(name) {
-    var nameEQ = name + "="; // Format that each cookie key will have
-    var ca = document.cookie.split(';'); // Split cookie string into individual "key=value" pairs
-    for(var i=0; i < ca.length; i++) {
-        var c = ca[i]; // Get one "key=value" pair
-        while (c.charAt(0) == ' ') c = c.substring(1); // Trim leading whitespace
-        if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length); // Check if this is the requested cookie
-    }
-    return ""; // If the cookie name isn't found, return empty string
-  }
-    
-  function openChat(username) {
-    const currentUser = getCookie("username"); // Function to retrieve username from cookie
-    const chatLink = `chat.html?fromUser=${currentUser}&toUser=${username}`;
-    window.location.href = chatLink;
-  }
-    
-  // Function to send image data to API
-  /*function uploadImage() {
-    // Get image file from form
-    const image = document.getElementById('image').files[0]; // Get the first file selected
+            }
 
-    // Create FormData object to send multipart/form-data
-    const formData = new FormData();
-    formData.append('image', image);
-
-    // Send POST request to image upload API
-    // fetch("../cse-442o/s24semesterproject-codingmuppets/api/upload_image", {
-    fetch("../s24semesterproject-codingmuppets/api/upload_image", {
-      method: 'POST',
-      body: formData
-    }).then(response => response.json())
-            .then(data => console.log(data.result))
-            .catch(error => console.error('Error:', error));
-  }*/
-  function addBookmark(username, shoeName) {
-    fetch("../cse-442o/api/addAsBookmarked", {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        username: getCookie("username"),
-        collectionName: shoeName,
-        collectionOwner: username
-      })
-    }).then(response => response.json())
-      .then(data => alert('Bookmark added!'))
-      .catch(error => console.error('Error:', error));
-  }
-
-  function filterBookmarked() {
-    const username = getCookie("username");
-    // Assuming there's an endpoint setup to fetch bookmarked items only
-    fetch(`../cse-442o/api/searchCollection?username=${username}&bookmarked=true`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-    .then(response => response.json())
-    .then(data => {
-      const gridContainer = document.getElementById('gridContainer');
-      gridContainer.innerHTML = ''; // Clear previous items
-
-      // Iterate over each bookmarked item and create grid elements for them
-      data.forEach(element => {
-        const gridItem = document.createElement('div');
-        gridItem.classList.add('grid-item');
-        const username = element["username"];
-        let dataJSON = JSON.parse(element.data); // Assuming data is stored as a JSON string in your database
-        
-        let gridItemContent = `
-          <div><b>${dataJSON['shoe-name']}</b></div>
-          <img src="${dataJSON['image']}" alt="Shoe Image">
-          <div>Size: ${dataJSON['shoe-size']}</div>
-          <div>Quality: ${dataJSON['shoe-quality']}</div>
-          <div>Material: ${dataJSON['shoe-material']}</div>
-          <button onclick="openChat('${username}')">Chat</button>
-          <button onclick="addBookmark('${username}', '${dataJSON['shoe-name']}')">Bookmark</button>
-        `;
-        gridItem.innerHTML = gridItemContent;
-        gridContainer.appendChild(gridItem);
-      });
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      alert('Failed to fetch bookmarked items.');
-    });
-  }
-  // Function to handle create account button click
-  function createAccount() {
-    // Redirect or perform other actions for creating a new account
-    alert('Redirecting to create account page'); // Example alert
-  }
-</script>
-</body>
+            function toggleDarkMode() {
+                const body = document.body;
+                body.classList.toggle("dark-mode");
+                const container = document.querySelector(".container");
+                container.classList.toggle("dark-mode");
+                const buttons = document.querySelectorAll("button");
+                buttons.forEach((button) => {
+                    button.classList.toggle("dark-mode");
+                });
+                const darkModeToggle = document.getElementById("dark-mode-toggle");
+                darkModeToggle.classList.toggle("fa-sun");
+                darkModeToggle.classList.toggle("fa-moon");
+            }
+        </script>
+    </body>
 </html>
