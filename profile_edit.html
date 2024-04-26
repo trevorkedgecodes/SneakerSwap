@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <title>Edit Profile</title>
     <style>
         body {
@@ -38,64 +39,131 @@
         button:hover {
             background-color: #0056b3;
         }
+        body.dark-mode, .container.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+        }
+        input.dark-mode {
+            background-color: #555;
+            color: #f7f7f7;
+            border-color: #777;
+        }
+        button.dark-mode {
+            background-color: #0056b3;
+            color: white;
+        }
+        button.dark-mode:hover {
+            background-color: #004080;
+        }
+        button.cancel {
+            background-color: #dc3545;  /* Red color for cancellation actions */
+        }
+
+        button.cancel:hover {
+            background-color: #c82333;  /* Darker red on hover */
+        }
+        .dark-mode .cancel {
+            background-color: #781c1c;  /* Less harsh red for dark mode */
+        }
+
+        .dark-mode .cancel:hover {
+            background-color: #581414;  /* Even darker red for hover in dark mode */
+        }
     </style>
 </head>
 <body>
+    <i id="dark-mode-toggle" class="fas fa-moon" style="position: absolute; top: 10px; right: 10px; font-size: 24px; cursor: pointer;"></i>
+    <div class="container">
+        <h1>Edit Profile</h1>
+        <input type="email" id="email" placeholder="Email">
+        <input type="number" id="age" placeholder="Age">
+        <input type="text" id="name" placeholder="Name">
+        <button onclick="saveProfile()" class="save">Save</button>
+        <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/profile.html'" class="cancel">Cancel</button>
+    </div>
 
-<div class="container">
-    <h1>Edit Profile</h1>
-    <input type="email" id="email" placeholder="Email">
-    <input type="number" id="age" placeholder="Age">
-    <input type="text" id="name" placeholder="Name">
-    <button onclick="saveProfile()">Save</button>
-</div>
-
-<script>
-    function getCookie(name) {
-        var nameEQ = name + "=";
-        var ca = document.cookie.split(';');
-        for(var i=0;i < ca.length;i++) {
-            var c = ca[i];
-            while (c.charAt(0) == ' ') c = c.substring(1,c.length);
-            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
-        }
-        return null;
-    }
-
-    function saveProfile() {
-        const email = document.getElementById('email').value;
-        const age = document.getElementById('age').value;
-        const name = document.getElementById('name').value;
-        const username = getCookie("username"); // Dynamically set based on logged-in user
-
-        if (!username) {
-            alert("You must be logged in to update your profile.");
-            return;
-        }
-
-        fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/setAccountInfo', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ username: username, email: email, age: age, name: name}),
-        })
-        .then(response => response.json())
-        .then(data => {
-            if(data.result === "success") {
-                alert("Profile updated successfully");
-                // Here you might also want to update the cookie if you store any of this info there
-                window.location.href = "profile.html"; // Redirect back to the profile page
-            } else {
-                alert("Failed to update profile.");
+    <script>
+        function getCookie(name) {
+            var nameEQ = name + "=";
+            var ca = document.cookie.split(';');
+            for(var i=0;i < ca.length;i++) {
+                var c = ca[i];
+                while (c.charAt(0) == ' ') c = c.substring(1,c.length);
+                if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
             }
-        })
-        .catch((error) => {
-            console.error('Error:', error);
-            alert("There was an error updating the profile.");
+            return null;
+        }
+
+        function saveProfile() {
+            const email = document.getElementById('email').value;
+            const age = document.getElementById('age').value;
+            const name = document.getElementById('name').value;
+            const username = getCookie("username"); // Dynamically set based on logged-in user
+
+            if (!username) {
+                alert("You must be logged in to update your profile.");
+                return;
+            }
+
+            fetch('https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/setAccountInfo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username: username, email: email, age: age, name: name}),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.result === "success") {
+                    alert("Profile updated successfully");
+                    // Here you might also want to update the cookie if you store any of this info there
+                    window.location.href = "profile.html"; // Redirect back to the profile page
+                } else {
+                    alert("Failed to update profile.");
+                }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                alert("There was an error updating the profile.");
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+        const toggleIcon = document.getElementById('dark-mode-toggle');
+        toggleIcon.onclick = toggleDarkMode;
+
+        // Apply dark mode if it was previously enabled
+        if (localStorage.getItem('darkMode') === 'enabled') {
+                enableDarkMode();
+            }
         });
-    }
-</script>
+
+        function toggleDarkMode() {
+            if (document.body.classList.contains('dark-mode')) {
+                disableDarkMode();
+            } else {
+                enableDarkMode();
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.container').classList.add('dark-mode');
+            document.querySelectorAll('input').forEach(input => input.classList.add('dark-mode'));
+            document.querySelector('button').classList.add('dark-mode');
+            document.getElementById('dark-mode-toggle').classList.replace('fa-moon', 'fa-sun');
+            localStorage.setItem('darkMode', 'enabled');
+        }
+
+        function disableDarkMode() {
+            document.body.classList.remove('dark-mode');
+            document.querySelector('.container').classList.remove('dark-mode');
+            document.querySelectorAll('input').forEach(input => input.classList.remove('dark-mode'));
+            document.querySelector('button').classList.remove('dark-mode');
+            document.getElementById('dark-mode-toggle').classList.replace('fa-sun', 'fa-moon');
+            localStorage.setItem('darkMode', 'disabled');
+        }
+    </script>
 
 </body>
 </html>
+

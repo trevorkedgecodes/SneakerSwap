@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,6 +14,8 @@
             height: 100vh;
             margin: 0;
             text-align: center;
+            background-color: #f7f7f7;
+            color: #000;
         }
         .container {
             max-width: 400px;
@@ -31,9 +34,18 @@
             cursor: pointer;
             border: none;
         }
+        /* Dark mode styles */
+        body.dark-mode, .container.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+        }
+        button.dark-mode {
+            background-color: #0056b3;
+        }
     </style>
 </head>
 <body>
+    <i id="dark-mode-toggle" class="fas fa-moon" style="position: fixed; top: 10px; right: 10px; font-size: 24px; cursor: pointer;"></i>
     <div class="container">
         <h1>Welcome!</h1>
         <p>This is the landing page. Please log in or sign up to access the website.</p>
@@ -41,7 +53,30 @@
         <button class="button" onclick="window.location.href='signup.html';">Sign Up</button>
     </div>
     <script>
-        // All required JavaScript code can be placed here. Currently, onclick actions are handled inline.
+        document.addEventListener("DOMContentLoaded", function() {
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.onclick = toggleDarkMode;
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                document.querySelectorAll('.container, button').forEach(el => el.classList.add('dark-mode'));
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+        });
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            document.querySelectorAll('.container, button').forEach(el => el.classList.toggle('dark-mode'));
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            if (isDark) {
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                toggleIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
     </script>
 </body>
 </html>
+

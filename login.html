@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Log In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -14,6 +15,14 @@
             margin: 0;
             background-color: #f7f7f7;
             text-align: center;
+            position: relative;
+        }
+        #dark-mode-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
         }
         .container {
             max-width: 400px;
@@ -28,7 +37,7 @@
             margin: 5px 0;
             border: 1px solid #ddd;
             border-radius: 5px;
-            box-sizing: border-box; /* Added for better input sizing */
+            box-sizing: border-box;
         }
         button {
             background-color: #007bff;
@@ -41,24 +50,36 @@
         }
         a {
             color: #007bff;
-            display: block; /* Makes link easier to click */
+            display: block;
             margin-top: 10px;
             text-decoration: none;
         }
         a:hover {
             text-decoration: underline;
         }
+        /* Dark mode styles */
+        body.dark-mode,
+        .container.dark-mode,
+        input.dark-mode,
+        button.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+            border-color: #555;
+        }
+        a.dark-mode, a.dark-mode:hover {
+            color: #88b9f3;
+        }
     </style>
 </head>
 <body>
+    <i id="dark-mode-toggle" class="fas fa-moon"></i>
     <div class="container">
         <h1>Log In</h1>
-        <input type="text" id="username" placeholder="Username" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <button onclick="logIn()">Log In</button>
-        <p>Create a new account? <a href="signup.html">Sign up</a></p>
+        <input type="text" id="username" placeholder="Username" required class="dark-mode">
+        <input type="password" id="password" placeholder="Password" required class="dark-mode">
+        <button onclick="logIn()" class="dark-mode">Log In</button>
+        <p>Create a new account? <a href="signup.html" class="dark-mode">Sign up</a></p>
     </div>
-
     <script>
         function setCookie(name, value, days) {
             var expires = "";
@@ -100,6 +121,40 @@
                 alert("Login error. Please try again later.");
             });
         }
+        // JavaScript for dark mode toggle and logging in functionality
+        document.addEventListener("DOMContentLoaded", function() {
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.onclick = toggleDarkMode;
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                applyDarkMode(true);
+            }
+        });
+        
+        function applyDarkMode(enable) {
+            const elements = document.querySelectorAll('.container, input, button, a');
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+
+            if (enable) {
+                document.body.classList.add('dark-mode');
+                elements.forEach(el => el.classList.add('dark-mode'));
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                elements.forEach(el => el.classList.remove('dark-mode'));
+                toggleIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.contains('dark-mode');
+            applyDarkMode(!isDark);
+        }
+
+        // Existing login function...
     </script>
 </body>
 </html>
+

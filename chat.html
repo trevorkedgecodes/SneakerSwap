@@ -3,15 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <title>Chat</title>
     <style>
+        body.dark-mode, #navigation.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+        }
+        #chatWindow.dark-mode, .message.dark-mode {
+            background-color: #424242;
+            color: #ffffff;
+        }
+        #sendButton.dark-mode, #navigation button.dark-mode {
+            background-color: #0056b3;
+            color: #ffffff;
+        }
+        #sendButton.dark-mode:hover, #navigation button.dark-mode:hover {
+            background-color: #004080;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            margin: 0;
+            background: #f3f3f3;
+            color: black;
+        }
         #navigation {
             padding: 10px 0;
             background: #f0f0f0;
             border-bottom: 1px solid #ccc;
             text-align: left;
+            position: relative;  /* Allows absolute positioning inside */
         }
-
         #navigation button {
             margin-right: 10px;
             padding: 8px 16px;
@@ -20,33 +43,21 @@
             border: none;
             cursor: pointer;
         }
-
         #navigation button:hover {
             background-color: #0056b3;
         }
-
-        body {
-            font-family: Arial, sans-serif;
-            padding: 10px;
-            margin: 0;
-            background: #f3f3f3;
-        }
-
         #chatWindow {
             background: white;
             border: 1px solid #ccc;
             padding: 10px;
             min-height: 300px;
-            margin: 20px 0; /* Updated to give space for navigation */
             overflow-y: auto;
         }
-
         #messageInput {
             width: 80%;
             padding: 10px;
             border: 1px solid #ccc;
         }
-
         #sendButton {
             width: 18%;
             background-color: #007bff;
@@ -55,15 +66,19 @@
             border: none;
             cursor: pointer;
         }
-
         #sendButton:hover {
             background-color: #0056b3;
         }
-
         .message {
             padding: 5px;
             margin-bottom: 5px;
             border-bottom: 1px solid #eee;
+        }
+        .fas.fa-moon, .fas.fa-sun {
+            color: black; /* Ensures icon is visible */
+        }
+        .dark-mode .fas.fa-moon, .dark-mode .fas.fa-sun {
+            color: white; /* Color for Dark Mode */
         }
     </style>
 </head>
@@ -72,10 +87,8 @@
         <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/home.html'">Home</button>
         <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/Collection.html'">Search Collections</button>
         <button onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/chatHome.html'">All Chats</button>
+        <i id="dark-mode-toggle" class="fas fa-moon" style="position: absolute; top: 3px; right: 3px; font-size: 24px; cursor: pointer;"></i>
     </div>
-    <div id="chatWindow"></div>
-    <input type="text" id="messageInput" placeholder="Type your message here...">
-    <button id="sendButton" onclick="sendMessage()">Send</button>
     <div id="chatWindow"></div>
     <input type="text" id="messageInput" placeholder="Type your message here...">
     <button id="sendButton" onclick="sendMessage()">Send</button>
@@ -96,6 +109,7 @@
                 const chatWindow = document.getElementById('chatWindow');
                 chatWindow.innerHTML = data.map(item => `<div class="message"><strong>${item.fromUser}:</strong> ${item.message}</div>`).join('');
             })
+            .catch(error => console.error('Error:', error));
         }
 
         function sendMessage() {
@@ -115,7 +129,34 @@
             .catch(error => console.error('Error:', error));
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            const navigation = document.getElementById('navigation');
+            navigation.classList.toggle('dark-mode');
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.classList.toggle('dark-mode');
+            const sendButton = document.getElementById('sendButton');
+            sendButton.classList.toggle('dark-mode');
+            const buttons = document.querySelectorAll('#navigation button');
+            buttons.forEach(button => button.classList.toggle('dark-mode'));
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.classList.toggle('fa-sun');
+            toggleIcon.classList.toggle('fa-moon');
+            localStorage.setItem('darkMode', body.classList.contains('dark-mode') ? 'enabled' : 'disabled');
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.onclick = toggleDarkMode; // Attach click event to toggle dark mode
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('navigation').classList.add('dark-mode');
+                document.getElementById('chatWindow').classList.add('dark-mode');
+                document.getElementById('sendButton').classList.add('dark-mode');
+                Array.from(document.querySelectorAll('#navigation button')).forEach(btn => btn.classList.add('dark-mode'));
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+            }
             fetchMessages(); // Initial fetch for the chat history
             setInterval(fetchMessages, 5000); // Polling every 5 seconds to get new messages
         });

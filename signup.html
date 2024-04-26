@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,12 +14,15 @@
             height: 100vh;
             margin: 0;
             text-align: center;
+            background-color: #f7f7f7;
+            color: #333; /* Default text color */
         }
         .container {
             max-width: 400px;
             padding: 20px;
             border: 1px solid #ccc;
             border-radius: 5px;
+            background-color: #fff;
         }
         input, button {
             width: 90%;
@@ -26,11 +30,16 @@
             margin: 5px 0px;
             border-radius: 5px;
             border: 1px solid #ccc;
+            background: #fff;
+            color: #333;
         }
         button {
             background-color: #007bff;
             color: #ffffff;
             cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
         }
         a {
             color: #007bff;
@@ -39,9 +48,23 @@
         a:hover {
             text-decoration: underline;
         }
+        /* Dark mode styles */
+        body.dark-mode, .container.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+        }
+        input.dark-mode, button.dark-mode, a.dark-mode {
+            background: #555;
+            color: #f7f7f7; /* For input text */
+            border-color: #777;
+        }
+        a.dark-mode:hover {
+            color: #bcdff1;
+        }
     </style>
 </head>
 <body>
+    <i id="dark-mode-toggle" class="fas fa-moon" style="position: fixed; top: 10px; right: 10px; font-size: 24px; cursor: pointer;"></i>
     <div class="container">
         <h1>Sign Up</h1>
         <input type="text" id="email" placeholder="Email" required>
@@ -78,6 +101,42 @@
                 alert("Signup error");
             });
         }
+         document.addEventListener("DOMContentLoaded", function() {
+            setupDarkModeToggle();
+        });
+
+        function setupDarkModeToggle() {
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.onclick = toggleDarkMode;
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                applyDarkMode(true);
+            }
+        }
+
+        function applyDarkMode(enable) {
+            const bodyElement = document.body;
+            const elements = document.querySelectorAll('.container, input, button, a');
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+
+            if (enable) {
+                bodyElement.classList.add('dark-mode');
+                elements.forEach(el => el.classList.add('dark-mode'));
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                bodyElement.classList.remove('dark-mode');
+                elements.forEach(el => el.classList.remove('dark-mode'));
+                toggleIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            applyDarkMode(!isDarkMode);
+        }
     </script>
 </body>
 </html>
+
