@@ -136,12 +136,41 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
         case "addCollection":
             // add a function that adds a collection to the database for a user
             break;
-        case "upload_image": /**Basic Image Uploading (just sends the image back as a response)*/
-            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+        case "upload_image":
+            $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
             $img = $_FILES["image"];
-            header("Content-Type: image/png");
-            $data = readfile($img["tmp_name"]);
-            header("Location: display_image.php?image=" . urlencode($data));
+            $uploadDirectory = "uploads/";
+            if (!file_exists($uploadDirectory)) {
+                mkdir($uploadDirectory, 0777, true);
+            }
+            $fileName = uniqid() . "_" . basename($img["name"]);
+            $targetPath = $uploadDirectory . $fileName;
+
+            // Save the uploaded image to disk
+            if (move_uploaded_file($img["tmp_name"], $targetPath)) {
+                header("Content-Type: image/png");
+                $data = readfile($targetPath);
+                echo $data;
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Error uploading image."]);
+            }
+            break;
+        case "get_image":
+            $imageName = isset($_GET['name']) ? $_GET['name'] : '';
+
+            if (!empty($imageName)) {
+                $uploadDirectory = "uploads/";
+                $imagePath = $uploadDirectory . $imageName;
+                if (file_exists($imagePath)) {
+                    $imageType = mime_content_type($imagePath);
+                    header("Content-Type: $imageType");
+                    readfile($imagePath);
+                } else {
+                    echo "Image not found.";
+                }
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Image name parameter is missing."]);
+            }
             break;
         case "addItem":
             if($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -208,7 +237,6 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
             }
             break;
-
         case "addAsBookmarked":
             if($_SERVER['REQUEST_METHOD'] === "POST"){
                 $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);

@@ -34,6 +34,7 @@ class Chat
         // This SQL should fetch messages where the current user is either the sender or the receiver
         $stmt = $conn->prepare("SELECT * FROM chat WHERE (fromUser = ? AND toUser = ?) OR (fromUser = ? AND toUser = ?)");
 
+
         if ($stmt === false) {
             self::createChatTable();
             echo(json_encode(["result" => "fail", "message" => "Database preparation error"]));
