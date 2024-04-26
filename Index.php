@@ -239,6 +239,41 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 }
             }
             break;
+        case "addToCart":
+            if($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                $id = $post["id"] ?? null;
+                if($username and $id) {
+                    \php\Collections::addToCart($username, $id);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
+        case "removeFromCart":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                $id = $post["id"] ?? null;
+                if($username and $id) {
+                    \php\Collections::removeFromCart($username, $id);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
+        case "getCart":
+            if($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                if($username) {
+                    \php\Collections::getCart($username);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
         default:
             var_dump($dir);
             print("Not a valid API path!");
