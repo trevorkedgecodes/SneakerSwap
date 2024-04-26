@@ -29,7 +29,7 @@ if (!isset($_SERVER['HTTPS'])) {
     }
   </style>
 </head>
-<body onload="searchCollections()">
+<body>
 <noscript>You need to enable JavaScript to run this app.</noscript>
 <div>
   <h1>Login page</h1>
@@ -82,32 +82,30 @@ if (!isset($_SERVER['HTTPS'])) {
               type="text"
               id="search"
               name="search"
+              required="required"
       />
     </label>
     <br/>
-    <button type="submit" onclick="searchCollections()">Search</button>
+    <button type="submit">Search</button>
   </form>
 </div>
 <div class="grid-container" id="gridContainer" style="width: 100px"></div>
 
 <script>
   // Function to send search term to API and display results
-  // document.getElementById('searchForm').addEventListener('submit', searchCollections);
-
-
-  function searchCollections(){
-    // event.preventDefault(); // Prevent form submission
+  document.getElementById('searchForm').addEventListener('submit', function (event) {
+    event.preventDefault(); // Prevent form submission
 
     // Get search term from form
-    let search = document.getElementById('search').value;
-    const getParam = new URLSearchParams(window.location.search);
-    if(getParam.get("search")){
-      search = getParam.get("search")
-    }
+    const search = document.getElementById('search').value;
 
     // Send POST request to search API
-    fetch("../cse-442o/api/searchCollection?search="+search, {
-      // fetch("../s24semesterproject-codingmuppets/api/searchCollection?search="+search, {
+    fetch("../s24semesterproject-codingmuppets/api/searchCollection", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({search})
     })
             .then(response => response.json())
             .then(data => {
@@ -125,7 +123,7 @@ if (!isset($_SERVER['HTTPS'])) {
               });
             })
             .catch(error => console.error('Error:', error));
-  }
+  });
 
   // Function to send image data to API
   function uploadImage() {
@@ -137,8 +135,7 @@ if (!isset($_SERVER['HTTPS'])) {
     formData.append('image', image);
 
     // Send POST request to image upload API
-    fetch("../cse-442o/s24semesterproject-codingmuppets/api/upload_image", {
-    // fetch("../s24semesterproject-codingmuppets/api/upload_image", {
+    fetch("../s24semesterproject-codingmuppets/api/upload_image", {
       method: 'POST',
       body: formData
     }).then(response => response.json())
