@@ -91,28 +91,21 @@ if (!isset($_SERVER['HTTPS'])) {
                 const gridContainer = document.getElementById('gridContainer');
                 data.forEach(element => {
                   const gridItem = document.createElement('div');
-                  gridItem.classList.add('grid-item');
-                  let gridItemText = "";
-                  let dataJSON = JSON.parse(element["data"])
                   const username = element["username"];
-                  if ("shoe-name" in dataJSON) {
-                    gridItemText += "<div><b>"+dataJSON["shoe-name"]+"</b>";
-                  }
-                  if ("image" in dataJSON) {
-                    gridItemText += "<div><img src='" + dataJSON["image"] + "' alt='User Image'/></div>";
-                  }
-                  if ("shoe-size" in dataJSON) {
-                    gridItemText += "<div>Size: "+dataJSON["shoe-size"]+"</div>"
-                  }
-                  if ("shoe-quality" in dataJSON) {
-                    gridItemText += "<div>Quality: "+dataJSON["shoe-quality"]+"</div>"
-                  }
-                  if ("shoe-material" in dataJSON) {
-                    gridItemText += "<div>Material: "+dataJSON["shoe-material"]+"</div>"
-                  }
-                  // Add Chat button
-                  gridItemText += `<button onclick="openChat('${username}')">Chat</button>`;
-                  gridItem.innerHTML = gridItemText;
+                  let dataJSON = JSON.parse(element["data"])
+                  gridItem.classList.add('grid-item');
+
+                  let gridItemContent = `
+                    <div><b>${dataJSON['shoe-name']}</b></div>
+                    <img src="${dataJSON['image']}" alt="Shoe Image">
+                    <div>Size: ${dataJSON['shoe-size']}</div>
+                    <div>Quality: ${dataJSON['shoe-quality']}</div>
+                    <div>Material: ${dataJSON['shoe-material']}</div>
+                    <button onclick="openChat('${username}')">Chat</button>
+                    <button onclick="addBookmark('${username}', '${dataJSON['shoe-name']}')">Bookmark</button>
+                  `;
+                    
+                  gridItem.innerHTML = gridItemContent;
                   gridContainer.appendChild(gridItem);
                 });
               })
@@ -136,7 +129,7 @@ if (!isset($_SERVER['HTTPS'])) {
   }
     
   // Function to send image data to API
-  function uploadImage() {
+  /*function uploadImage() {
     // Get image file from form
     const image = document.getElementById('image').files[0]; // Get the first file selected
 
@@ -152,8 +145,62 @@ if (!isset($_SERVER['HTTPS'])) {
     }).then(response => response.json())
             .then(data => console.log(data.result))
             .catch(error => console.error('Error:', error));
+  }*/
+  function addBookmark(username, shoeName) {
+    fetch("../cse-442o/api/addAsBookmarked", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: getCookie("username"),
+        collectionName: shoeName,
+        collectionOwner: username
+      })
+    }).then(response => response.json())
+      .then(data => alert('Bookmark added!'))
+      .catch(error => console.error('Error:', error));
   }
 
+  function filterBookmarked() {
+    const username = getCookie("username");
+    // Assuming there's an endpoint setup to fetch bookmarked items only
+    fetch(`../cse-442o/api/searchCollection?username=${username}&bookmarked=true`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      const gridContainer = document.getElementById('gridContainer');
+      gridContainer.innerHTML = ''; // Clear previous items
+
+      // Iterate over each bookmarked item and create grid elements for them
+      data.forEach(element => {
+        const gridItem = document.createElement('div');
+        gridItem.classList.add('grid-item');
+        const username = element["username"];
+        let dataJSON = JSON.parse(element.data); // Assuming data is stored as a JSON string in your database
+        
+        let gridItemContent = `
+          <div><b>${dataJSON['shoe-name']}</b></div>
+          <img src="${dataJSON['image']}" alt="Shoe Image">
+          <div>Size: ${dataJSON['shoe-size']}</div>
+          <div>Quality: ${dataJSON['shoe-quality']}</div>
+          <div>Material: ${dataJSON['shoe-material']}</div>
+          <button onclick="openChat('${username}')">Chat</button>
+          <button onclick="addBookmark('${username}', '${dataJSON['shoe-name']}')">Bookmark</button>
+        `;
+        gridItem.innerHTML = gridItemContent;
+        gridContainer.appendChild(gridItem);
+      });
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Failed to fetch bookmarked items.');
+    });
+  }
   // Function to handle create account button click
   function createAccount() {
     // Redirect or perform other actions for creating a new account
