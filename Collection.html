@@ -110,6 +110,7 @@
         <i id="dark-mode-toggle" class="fas fa-moon" onclick="toggleDarkMode()"></i>
         <div class="container">
             <button id="homeButton" onclick="window.location.href='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/home.html'">Home</button>
+            <button id="checkoutButton" onclick="window.location.href='checkout.html'">Checkout</button>
             <h1>Search Collection</h1>
             <input type="text" id="search" placeholder="Enter search term" />
             <button onclick="searchCollections()">Search</button>
@@ -118,6 +119,16 @@
         </div>
 
         <script>
+            function getCookie(name) {
+                var nameEQ = name + "=";
+                var ca = document.cookie.split(';');
+                for(var i=0;i < ca.length;i++) {
+                    var c = ca[i];
+                    while (c.charAt(0) == ' ') c = c.substring(1,c.length);
+                    if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+                }
+                return null;
+            }
             function searchCollections() {
                 const search = document.getElementById("search").value;
                 fetch(`../cse-442o/api/searchCollection?search=${search}`)
@@ -143,14 +154,15 @@
                     let dataJSON = JSON.parse(element.data);
 
                     gridItem.innerHTML = `
-                    <div><b>${dataJSON["shoe-name"]}</b></div>
-                    <img src="${dataJSON["image"]}" alt="Shoe Image">
-                    <div>Size: ${dataJSON["shoe-size"]}</div>
-                    <div>Quality: ${dataJSON["shoe-quality"]}</div>
-                    <div>Material: ${dataJSON["shoe-material"]}</div>
-                    <button onclick="openChat('${username}')">Chat</button>
-                    <button onclick="addBookmark('${username}', '${dataJSON["shoe-name"]}')">Bookmark</button>
-                  `;
+                        <div><b>${dataJSON["shoe-name"]}</b></div>
+                        <img src="${dataJSON["image"]}" alt="Shoe Image">
+                        <div>Size: ${dataJSON["shoe-size"]}</div>
+                        <div>Quality: ${dataJSON["shoe-quality"]}</div>
+                        <div>Material: ${dataJSON["shoe-material"]}</div>
+                        <button onclick="openChat('${username}')">Chat</button>
+                        <button onclick="addBookmark('${username}', '${dataJSON["shoe-name"]}')">Bookmark</button>
+                        <button onclick="addToCart('${getCookie("username")}', '${dataJSON["id"]}')">Add to Cart</button>
+                    `;
                     gridContainer.appendChild(gridItem);
                 });
             }
@@ -167,6 +179,26 @@
                 const darkModeToggle = document.getElementById("dark-mode-toggle");
                 darkModeToggle.classList.toggle("fa-sun");
                 darkModeToggle.classList.toggle("fa-moon");
+            }
+            function addToCart(myUsername, id) {
+                const parsedItemID = parseInt(id, 10);
+                fetch(`../cse-442o/api/addToCart`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: myUsername,
+                        id: parsedItemID
+                    }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('Item added to cart!');
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                });
             }
         </script>
     </body>

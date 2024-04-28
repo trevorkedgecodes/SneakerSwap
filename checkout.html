@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #dddddd;
+            text-align: left;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        #checkoutButton {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            margin: 20px 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #checkoutButton:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h2>Your Cart</h2>
+    <table id="cartItems">
+        <tr>
+            <th>Item Name</th>
+            <th>Size</th>
+            <th>Quality</th>
+            <th></th> <!-- For remove button -->
+        </tr>
+    </table>
+    <button id="checkoutButton" onclick="performCheckout()">Checkout</button>
+
+    <script>
+        function getCookie(name) {
+            let nameEQ = name + "=";
+            let ca = document.cookie.split(';');
+            for(let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length);
+            }
+            return null;
+        }
+
+        function loadCartItems() {
+            const username = getCookie("username");
+            const cartTable = document.getElementById('cartItems');
+
+            fetch('../cse-442o/api/getCart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username: username })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Clear the table first in any situation
+                while (cartTable.rows.length > 1) {
+                    cartTable.deleteRow(1);
+                }
+
+                // Only attempt to add rows if items are actually returned
+                if (data.result === 'Items retrieved successfully' && data.items && data.items.length) {
+                    data.items.forEach(item => {
+                        const row = cartTable.insertRow();
+                        row.innerHTML = `
+                            <td>${item['shoe-name']}</td>
+                            <td>${item['shoe-size']}</td>
+                            <td>${item['shoe-quality']}</td>
+                            <td><button onclick="removeFromCart('${item.id}')">Remove</button></td>
+                        `;
+                    });
+                } else {
+                    console.log("No items in cart or failed to retrieve items.");
+                }
+            });
+        }
+
+        function removeFromCart(itemId) {
+            const username = getCookie("username");
+            fetch('../cse-442o/api/removeFromCart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username: username, id: itemId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Item removed from cart');
+                loadCartItems(); // Reload items
+            });
+        }
+
+        function performCheckout() {
+            const username = getCookie("username");
+            fetch('../cse-442o/api/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username: username })
+            })
+            .then(response => response.text())  // Get response as text
+            .then(text => {
+                // Split the concatenated JSON strings at '}{', making them individual JSON strings
+                const rawJsons = text.trim().split("}{").map((part, index, array) => {
+                    if (index === 0) return part + "}";
+                    if (index === array.length - 1) return "{" + part;
+                    return "{" + part + "}";
+                });
+
+                // Parse each JSON string separately and process
+                const responses = rawJsons.map(json => JSON.parse(json));
+                const checkoutProcessed = responses.find(r => r.result === "Checkout processed");
+
+                if (checkoutProcessed && checkoutProcessed.items_contacted_about.length > 0) {
+                    alert('Checkout complete. Owners have been notified!');
+                    loadCartItems(); // Clear the cart visually
+                } else {
+                    alert('Checkout could not be processed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error during checkout:', error);
+                alert('An unexpected error occurred. Please try again.');
+            });
+        }
+
+        window.onload = loadCartItems; // Load items when page loads
+    </script>
+</body>
+</html>
