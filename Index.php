@@ -286,6 +286,17 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 }
             }
             break;
+        case "checkout":
+            if($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                if($username) {
+                    \php\Collections::checkout($username);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
         default:
             var_dump($dir);
             print("Not a valid API path!");

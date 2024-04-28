@@ -172,7 +172,7 @@ class Collections
     public static function createCartTable(){
         $db = new SQLConnection();
         $conn = $db->getConnection();
-        $stmt = $conn->prepare("CREATE TABLE cart (username TEXT NOT NULL, INT TEXT NOT NULL )");
+        $stmt = $conn->prepare("CREATE TABLE cart (username TEXT NOT NULL, id INT NOT NULL )");
         $stmt->execute();
         $stmt->close();
     }
@@ -204,7 +204,7 @@ class Collections
             echo(json_encode(["result" => "Table not found"]));
             return null;
         }
-        $stmt->bind_param("ss",$username,$data);
+        $stmt->bind_param("si",$username,$id);
         $stmt->execute();
         echo(json_encode(["result" => "{$username} added an item to collection"]));
         return null;
@@ -220,39 +220,117 @@ WHERE username = ? AND id = ?");
             echo(json_encode(["result" => "Table not found"]));
             return null;
         }
-        $stmt->bind_param("ss",$username,$data);
+        $stmt->bind_param("si",$username,$id);
         $stmt->execute();
         echo(json_encode(["result" => "{$username} removed an item to collection"]));
         return null;
     }
 
 
-    public static function getCart($username){
+    public static function getCart($username) {
         $db = new SQLConnection();
         $conn = $db->getConnection();
-        $stmt = $conn->prepare("SELECT * FROM cart WHERE username = ?");
-        if ($stmt === false) {
-            self::createBookmarkedTable();
-            echo(json_encode(["result" => "Table not found"]));
+
+        // First, retrieve all IDs from the cart table for the specific username
+        $cartStmt = $conn->prepare("SELECT id FROM cart WHERE username = ?");
+        if ($cartStmt === false) {
+            echo(json_encode(["result" => "Failed to prepare query to retrieve cart items"]));
             return null;
         }
-        $stmt->bind_param("s",$username);
-        $stmt->execute();
-        $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-        $dataOne = array();
-        $dataTwo = array();
-        foreach ($result as $row){
-            $row = json_decode($row["data"],null,512,JSON_OBJECT_AS_ARRAY);
-//            var_dump($row);
-            if($row["collectionName"]){
-                $dataOne[] = $row["collectionName"];
+        $cartStmt->bind_param("s", $username);
+        $cartStmt->execute();
+        $cartResult = $cartStmt->get_result();
+        $ids = $cartResult->fetch_all(MYSQLI_ASSOC);
+        
+        $items = [];
+        foreach ($ids as $id) {
+            // Now for each ID, get the corresponding item data from the collection table
+            $collectionStmt = $conn->prepare("SELECT username, data FROM collection WHERE JSON_EXTRACT(data, '$.id') = ?");
+            if ($collectionStmt === false) {
+                echo(json_encode(["result" => "Failed to prepare query to retrieve collection items"]));
+                return null;
             }
-            if($row["collectionOwner"]){
-                $dataTwo[] = $row["collectionOwner"];
+            $collectionStmt->bind_param("s", $id['id']);
+            $collectionStmt->execute();
+            $collectionResult = $collectionStmt->get_result();
+            $rowData = $collectionResult->fetch_assoc();
+            
+            if ($rowData) {
+                $data = json_decode($rowData['data'], true);
+                $item = [
+                    'shoe-name' => $data['shoe-name'] ?? 'Not specified',
+                    'shoe-size' => $data['shoe-size'] ?? 'Not specified',
+                    'shoe-quality' => $data['shoe-quality'] ?? 'Not specified',
+                    'owner' => $rowData['username'] ?? 'Not specified',
+                    'id' => $id['id'] ?? 'Not specified'
+                ];
+                $items[] = $item;
             }
         }
-        return [$dataOne,$dataTwo];
+        
+        // Return the list of items or an appropriate message if empty
+        if (count($items) > 0) {
+            echo json_encode(['result' => 'Items retrieved successfully', 'items' => $items]);
+        } else {
+            echo json_encode(['result' => 'No items found in the cart']);
+        }
+        return null;
     }
 
+    public static function checkout($username) {
+        $db = new SQLConnection();
+        $conn = $db->getConnection();
+
+        // Retrieve cart items
+        $cartStmt = $conn->prepare("SELECT id FROM cart WHERE username = ?");
+        if ($cartStmt === false) {
+            echo(json_encode(["result" => "Failed to prepare query to retrieve cart items"]));
+            return null;
+        }
+        $cartStmt->bind_param("s", $username);
+        $cartStmt->execute();
+        $cartResult = $cartStmt->get_result();
+        $ids = $cartResult->fetch_all(MYSQLI_ASSOC);
+
+        if (count($ids) === 0) {
+            echo json_encode(['result' => 'Cart is empty']);
+            return null;
+        }
+
+        $items = [];
+        foreach ($ids as $id) {
+            $collectionStmt = $conn->prepare("SELECT username, data FROM collection WHERE JSON_EXTRACT(data, '$.id') = ?");
+            if ($collectionStmt === false) {
+                echo(json_encode(["result" => "Failed to prepare query to retrieve collection items"]));
+                return null;
+            }
+            $collectionStmt->bind_param("s", $id['id']);
+            $collectionStmt->execute();
+            $collectionResult = $collectionStmt->get_result();
+            $itemData = $collectionResult->fetch_assoc();
+            
+            if ($itemData) {
+                $data = json_decode($itemData['data'], true);
+                Chat::addChat(
+                    $username,
+                    $itemData['username'], // Owner
+                    "Is " . ($data['shoe-name'] ?? 'this item') . " still available?"
+                );
+                $items[] = $data['shoe-name'] ?? 'Not specified';
+            }
+        }
+
+        // Empty the cart after sending messages
+        $deleteStmt = $conn->prepare("DELETE FROM cart WHERE username = ?");
+        if ($deleteStmt === false) {
+            echo(json_encode(["result" => "Failed to clear the cart"]));
+            return null;
+        }
+        $deleteStmt->bind_param("s", $username);
+        $deleteStmt->execute();
+
+        echo json_encode(['result' => 'Checkout processed', 'items_contacted_about' => $items]);
+        return null;
+    }
 
 }
