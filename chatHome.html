@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f7f7f7;
+            padding-top: 50px;
+            color: black;
+        }
+        body.dark-mode {
+            background-color: #333;
+            color: #f7f7f7;
+        }
+        .chat-link {
+            display: inline-block;
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 10px;
+            transition: background-color 0.3s ease;
+        }
+        .chat-link:hover {
+            background-color: #0056b3;
+        }
+        .chat-link.dark-mode {
+            color: #ffffff;
+        }
+        .dark-mode .chat-link {
+            background-color: #0056b3;
+        }
+        .dark-mode .chat-link:hover {
+            background-color: #004080;
+        }
+        .fa-moon, .fa-sun {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333; /* Dark text on light background */
+        }
+        .dark-mode .fa-moon, .dark-mode .fa-sun {
+            color: #f7f7f7; /* Light text on dark background */
+        }
+        #navigation button {
+            padding: 5px 10px;
+            background-color: #007bff;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .dark-mode #navigation button {
+            background-color: #0056b3;  /* Dark mode specific styling */
+            color: white;
+        }
+
+        .dark-mode .fa-moon, .dark-mode .fa-sun {
+            color: #f7f7f7;  /* Ensuring icon remains visible during dark mode */
+        }
+    </style>
+</head>
+<body>
+    <div id="navigation" style="position: absolute; left: 10px; top: 10px;">
+        <button onclick="window.location='https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/home.html'">Home</button>
+    </div>
+    <i id="dark-mode-toggle" class="fas fa-moon"></i>
+    <h1>Chats</h1>
+    <div id="chatList"></div>
+    
+    <script>
+        function getUsernameFromCookie(name) {
+            let cookies = decodeURIComponent(document.cookie).split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.indexOf(name + '=') == 0) {
+                    return cookie.substring(name.length + 1);
+                }
+            }
+            return "";
+        }
+
+        function loadChats() {
+            const currentUser = getUsernameFromCookie('username');
+            if (!currentUser) {
+                alert("You are not logged in.");
+                return;
+            }
+            fetch("https://www-student.cse.buffalo.edu/CSE442-542/2024-Spring/cse-442o/api/getPriorChatPartners", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: currentUser })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const chatList = document.getElementById('chatList');
+                chatList.innerHTML = ''; // Clear existing list
+                data.forEach(function(user) {
+                    const link = document.createElement('a');
+                    link.href = `chat.html?fromUser=${currentUser}&toUser=${user}`;
+                    link.className = 'chat-link' + (document.body.classList.contains('dark-mode') ? ' dark-mode' : '');
+                    link.textContent = `Chat with ${user}`;
+                    chatList.appendChild(link);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching chat partners:', error);
+                alert("Failed to load chat partners. Please try again later.");
+            });
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.classList.toggle('fa-sun');
+            toggleIcon.classList.toggle('fa-moon');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode') ? 'enabled' : 'disabled');
+
+            // Rerender the links as dark-mode class needs to be toggled on each link
+            loadChats();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleIcon = document.getElementById('dark-mode-toggle');
+            toggleIcon.onclick = toggleDarkMode;
+            
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                toggleIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+
+            loadChats();
+        });
+    </script>
+</body>
+</html>

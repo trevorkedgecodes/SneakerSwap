@@ -1,5 +1,4 @@
 <?php
-
 //use SQLConnection;
 //use Collections;
 //include "\SQLConnection.php";
@@ -10,7 +9,7 @@ require_once(getcwd()."/php/SQLConnection.php");
 require_once(getcwd()."/php/AddItem.php");
 require_once(getcwd()."/php/GlobalCollection.php");
 require_once(getcwd()."/php/Friends.php");
-
+require_once(getcwd()."/php/Chat.php");
 abstract class Index{
 }
 
@@ -115,14 +114,16 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
 //            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
 //            if($post["search"]??null !== null) {
             if($_SERVER['REQUEST_METHOD'] === "GET") {
+                $search = $_GET["search"] ?? "";
                 $friendsOnly = $_GET["friends"] ?? "false";
+                $bookmarkedOnly = $_GET["bookmarked"] ?? "false";
                 $friends = [];
                 $username = $_GET["username"] ?? null;
                 if($friendsOnly === "true"){
                     $friends = \php\Friends::getFriendsList($username,false);
                 }
 
-                \php\Collections::getAllCollectionsSearched($_GET["search"],$username,$friends);
+                \php\Collections::getAllCollectionsSearched($search,$username,$friends,$bookmarkedOnly);
             }
 //            }else{
 //                /**TODO change this to be getGlobalCollection() */
@@ -135,12 +136,41 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
         case "addCollection":
             // add a function that adds a collection to the database for a user
             break;
-        case "upload_image": /**Basic Image Uploading (just sends the image back as a response)*/
-            $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+        case "upload_image":
+            $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
             $img = $_FILES["image"];
-            header("Content-Type: image/png");
-            $data = readfile($img["tmp_name"]);
-            header("Location: display_image.php?image=" . urlencode($data));
+            $uploadDirectory = "uploads/";
+            if (!file_exists($uploadDirectory)) {
+                mkdir($uploadDirectory, 0777, true);
+            }
+            $fileName = uniqid() . "_" . basename($img["name"]);
+            $targetPath = $uploadDirectory . $fileName;
+
+            // Save the uploaded image to disk
+            if (move_uploaded_file($img["tmp_name"], $targetPath)) {
+                header("Content-Type: image/png");
+                $data = readfile($targetPath);
+                echo $data;
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Error uploading image."]);
+            }
+            break;
+        case "get_image":
+            $imageName = isset($_GET['name']) ? $_GET['name'] : '';
+
+            if (!empty($imageName)) {
+                $uploadDirectory = "uploads/";
+                $imagePath = $uploadDirectory . $imageName;
+                if (file_exists($imagePath)) {
+                    $imageType = mime_content_type($imagePath);
+                    header("Content-Type: $imageType");
+                    readfile($imagePath);
+                } else {
+                    echo "Image not found.";
+                }
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Image name parameter is missing."]);
+            }
             break;
         case "addItem":
             if($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -171,6 +201,100 @@ if($dir[1]=="api") { /**  http://####/api *///any route with /api will go here
                 \php\Friends::addFriend($post["username"],$post["friend"]);
             }else{
                 echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "getChat":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $fromUser = $post["fromUser"] ?? "";
+                $toUser = $post["toUser"] ?? "";
+                \php\Chat::getChat($post["fromUser"],$post["toUser"]);
+            }else{
+                echo json_encode(["result" => "failed to get chat"]);
+            }
+            break;
+        case "addChat":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $fromUser = $post["fromUser"] ?? "";
+                $toUser = $post["toUser"] ?? "";
+                $message = $post["message"] ?? "";
+                \php\Chat::addChat($fromUser,$toUser,$message);
+            }else{
+                echo json_encode(["result" => "failed to add chat"]);
+            }
+            break;
+        case "getPriorChatPartners":
+            if ($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), true);
+                $username = $post["username"] ?? "";
+                if (!empty($username)) {
+                    \php\Chat::priorChatPartners($username);
+                } else {
+                    echo json_encode(["result" => "fail", "message" => "Username is required"]);
+                }
+            } else {
+                echo json_encode(["result" => "fail", "message" => "Invalid request method"]);
+            }
+            break;
+        case "addAsBookmarked":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                $collectionName = $post["collectionName"] ?? null;
+                $collectionOwner = $post["collectionOwner"] ?? null;
+                if($username and $collectionName and $collectionOwner) {
+                    $data = json_encode(["collectionName"=>$collectionName,"collectionOwner"=>$collectionOwner]);
+                    \php\Collections::addBookmarked($username,$data);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
+        case "addToCart":
+            if($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                $id = $post["id"] ?? null;
+                if($username and $id) {
+                    \php\Collections::addToCart($username, $id);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
+        case "removeFromCart":
+            if($_SERVER['REQUEST_METHOD'] === "POST"){
+                $post = json_decode(file_get_contents('php://input'),null,512,JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                $id = $post["id"] ?? null;
+                if($username and $id) {
+                    \php\Collections::removeFromCart($username, $id);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
+        case "getCart":
+            if($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                if($username) {
+                    \php\Collections::getCart($username);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
+            }
+            break;
+        case "checkout":
+            if($_SERVER['REQUEST_METHOD'] === "POST") {
+                $post = json_decode(file_get_contents('php://input'), null, 512, JSON_OBJECT_AS_ARRAY);
+                $username = $post["username"] ?? null;
+                if($username) {
+                    \php\Collections::checkout($username);
+                }else{
+                    echo(json_encode(["result"=>"invalid inputs"]));
+                }
             }
             break;
         default:
